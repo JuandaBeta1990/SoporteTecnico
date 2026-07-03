@@ -1,0 +1,12 @@
+{
+  "name": "soporte-tecnico-simplificalo",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm run dev --prefix grateful-gamma",
+    "build": "npm run build --prefix grateful-gamma",
+    "install-all": "npm install && npm install --prefix grateful-gamma"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.105.4"
+  }
+}

@@ -1,0 +1,511 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminSidebar from "../../components/AdminSidebar.astro";
+---
+
+<Layout title="Dashboard Agente - Aplicaciones">
+    <div class="flex flex-1 h-[calc(100vh-60px)] overflow-hidden bg-[#121212] font-sans">
+        <AdminSidebar activePage="aplicaciones" />
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden relative">
+            <div class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+
+                <!-- Cabecera -->
+                <header class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                    <div>
+                        <h1 class="text-3xl font-black text-white mb-2">Gestión de Aplicaciones</h1>
+                        <p class="text-[#AAA] font-medium">Administra los productos y aplicaciones que reciben soporte técnico.</p>
+                    </div>
+                    <button
+                        id="btn-add-app"
+                        class="bg-brand-primary text-white px-6 py-2.5 rounded-lg font-bold hover:bg-[#8300C4] hover:shadow-[0_0_15px_rgb(150,0,225,0.4)] transition-all active:scale-95 flex items-center gap-2 shrink-0"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        AGREGAR APLICACIÓN
+                    </button>
+                </header>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10" id="kpi-cards">
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 flex flex-col justify-between h-32 hover:border-[#444] transition-colors relative overflow-hidden shadow-sm">
+                        <div class="absolute inset-0 bg-brand-primary/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-lg bg-brand-primary/10 text-brand-primary flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                            </div>
+                            <span class="text-4xl font-black text-white font-mono tracking-tight" id="kpi-total">0</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#888]">Total Aplicaciones</p>
+                    </div>
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 flex flex-col justify-between h-32 hover:border-[#444] transition-colors relative overflow-hidden shadow-sm">
+                        <div class="absolute inset-0 bg-green-500/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </div>
+                            <span class="text-4xl font-black text-white font-mono tracking-tight" id="kpi-activas">0</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#888]">Activas</p>
+                    </div>
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 flex flex-col justify-between h-32 hover:border-[#444] transition-colors relative overflow-hidden shadow-sm">
+                        <div class="absolute inset-0 bg-yellow-500/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            </div>
+                            <span class="text-4xl font-black text-white font-mono tracking-tight" id="kpi-inactivas">0</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#888]">Inactivas</p>
+                    </div>
+                </div>
+
+                <!-- Tabla de Aplicaciones -->
+                <div class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden flex-1 flex flex-col">
+                    <div class="px-6 py-4 border-b border-[#333] bg-[#161616] flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                            </div>
+                            <h2 class="text-white font-black text-lg">Catálogo de Productos</h2>
+                        </div>
+                        <span class="text-[#555] text-xs font-bold uppercase tracking-wider" id="apps-count-label">0 registros</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-[#161616] text-[#888] font-bold text-xs uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-4 border-b border-[#333]">Color</th>
+                                    <th class="p-4 border-b border-[#333]">Aplicación</th>
+                                    <th class="p-4 border-b border-[#333]">Descripción</th>
+                                    <th class="p-4 border-b border-[#333]">Tickets</th>
+                                    <th class="p-4 border-b border-[#333]">Estado</th>
+                                    <th class="p-4 border-b border-[#333] text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apps-table-body" class="divide-y divide-[#333] text-white">
+                                <!-- Rendered dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Empty state -->
+                    <div id="apps-empty" class="hidden p-12 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-[#222] flex items-center justify-center mx-auto mb-4 text-[#555]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                        </div>
+                        <p class="text-[#666] font-bold mb-1">No hay aplicaciones registradas</p>
+                        <p class="text-[#555] text-xs">Haz clic en "Agregar Aplicación" para registrar un nuevo producto.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════ -->
+    <!-- MODAL: AGREGAR / EDITAR APLICACIÓN               -->
+    <!-- ══════════════════════════════════════════════════ -->
+    <div id="app-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-2xl w-full max-w-lg shadow-[0_0_60px_rgba(150,0,225,0.15)] flex flex-col animate-modal-in">
+
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-[#333] flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-white font-black text-lg" id="app-modal-title">Agregar Aplicación</h2>
+                    <p class="text-[#666] text-xs font-bold uppercase tracking-wider">Gestión de Productos</p>
+                </div>
+                <button id="app-modal-close" class="text-[#555] hover:text-white transition-colors p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Nombre de la Aplicación <span class="text-red-500">*</span></label>
+                    <input
+                        id="app-name"
+                        type="text"
+                        placeholder="Ej: Mi Nueva App"
+                        class="w-full bg-[#121212] border border-[#444] text-white text-sm font-bold px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors placeholder-[#555]"
+                    />
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Descripción <span class="text-red-500">*</span></label>
+                    <textarea
+                        id="app-desc"
+                        rows="2"
+                        placeholder="Ej: Sistema de gestión de inventarios"
+                        class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors resize-none placeholder-[#555]"
+                    ></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Estado</label>
+                        <select id="app-status" class="w-full bg-[#121212] border border-[#444] text-white text-sm font-bold px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors cursor-pointer">
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Color de Marca</label>
+                        <div class="flex items-center gap-3">
+                            <input
+                                id="app-color"
+                                type="color"
+                                value="#9600e1"
+                                class="w-10 h-10 rounded-lg border border-[#444] bg-transparent cursor-pointer appearance-none [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch-wrapper]:p-0.5"
+                            />
+                            <span id="app-color-hex" class="text-[#888] text-xs font-mono font-bold uppercase">#9600e1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3 rounded-b-2xl">
+                <button id="app-modal-cancel" class="px-5 py-2.5 rounded-lg bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-sm transition-colors">
+                    Cancelar
+                </button>
+                <button id="app-modal-confirm" class="px-6 py-2.5 rounded-lg bg-brand-primary hover:bg-[#8300C4] text-white font-black text-sm shadow-[0_0_15px_rgba(150,0,225,0.4)] transition-all flex items-center gap-2 active:scale-95">
+                    GUARDAR
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════ -->
+    <!-- MODAL: CONFIRMAR ELIMINACIÓN                      -->
+    <!-- ══════════════════════════════════════════════════ -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-2xl w-full max-w-sm shadow-[0_0_60px_rgba(239,68,68,0.15)] flex flex-col animate-modal-in">
+            <div class="p-6 border-b border-[#333] flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-white font-black text-lg">Eliminar Aplicación</h2>
+                    <p class="text-[#666] text-xs font-bold uppercase tracking-wider">Acción irreversible</p>
+                </div>
+                <button id="delete-modal-close" class="text-[#555] hover:text-white transition-colors p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="bg-red-500/5 border border-red-500/20 rounded-lg px-4 py-3 flex items-start gap-3 text-xs text-[#AAA] mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-400 shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    Esta acción eliminará la aplicación del catálogo de soporte. Los tickets existentes no se verán afectados.
+                </div>
+                <p class="text-[#AAA] text-sm">¿Estás seguro de que deseas eliminar <span id="delete-app-name" class="text-white font-black"></span>?</p>
+            </div>
+            <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3 rounded-b-2xl">
+                <button id="delete-modal-cancel" class="px-5 py-2.5 rounded-lg bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-sm transition-colors">
+                    Cancelar
+                </button>
+                <button id="delete-modal-confirm" class="px-6 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-black text-sm shadow-[0_0_15px_rgba(239,68,68,0.3)] transition-all flex items-center gap-2 active:scale-95">
+                    ELIMINAR
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="apps-toast" class="hidden fixed bottom-6 right-6 z-[100] bg-[#1A1A1A] border border-brand-primary/40 rounded-xl px-5 py-3.5 shadow-[0_0_30px_rgba(150,0,225,0.2)] items-center gap-3 text-sm font-bold text-white">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span id="apps-toast-msg">Operación completada</span>
+    </div>
+
+    <style>
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal-in {
+            animation: modalIn 0.2s ease-out;
+        }
+    </style>
+
+    <script>
+    import { supabase, API_URL } from "../../lib/supabase";
+
+    (async function() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            window.location.href = "/login";
+            return;
+        }
+
+        const headers = {
+            "Authorization": `Bearer ${session.access_token}`,
+            "Content-Type": "application/json"
+        };
+
+        let apps: any[] = [];
+        let editingId: string | null = null;
+        let deletingId: string | null = null;
+
+        const modal = el('app-modal');
+        const deleteModal = el('delete-modal');
+
+        function el(id: string) { return document.getElementById(id) as HTMLElement; }
+
+        function showToast(msg: string) {
+            const toast = el('apps-toast');
+            const toastMsg = el('apps-toast-msg');
+            if (toast && toastMsg) {
+                toastMsg.textContent = msg;
+                toast.classList.remove('hidden');
+                toast.classList.add('flex');
+                setTimeout(function() {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('flex');
+                }, 3500);
+            }
+        }
+
+        function slugify(str: string) {
+            return str.toLowerCase()
+                .replace(/[áàäâ]/g, 'a')
+                .replace(/[éèëê]/g, 'e')
+                .replace(/[íìïî]/g, 'i')
+                .replace(/[óòöô]/g, 'o')
+                .replace(/[úùüû]/g, 'u')
+                .replace(/ñ/g, 'n')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
+        }
+
+        async function fetchApps() {
+            try {
+                const response = await fetch(`${API_URL}/api/aplicaciones`, { headers });
+                if (response.ok) {
+                    apps = await response.json();
+                } else {
+                    console.error("Failed to fetch apps");
+                }
+            } catch (err) {
+                console.error("Error fetching apps:", err);
+            }
+        }
+
+        async function renderAll() {
+            await fetchApps();
+            const tbody = el('apps-table-body');
+            const emptyState = el('apps-empty');
+            if (!tbody || !emptyState) return;
+
+            const totalKPI = el('kpi-total');
+            const activeKPI = el('kpi-activas');
+            const inactiveKPI = el('kpi-inactivas');
+            const countLabel = el('apps-count-label');
+
+            if (totalKPI) totalKPI.textContent = String(apps.length);
+            if (activeKPI) activeKPI.textContent = String(apps.filter(a => a.estado === 'activo').length);
+            if (inactiveKPI) inactiveKPI.textContent = String(apps.filter(a => a.estado === 'inactivo' || a.estado === 'mantenimiento').length);
+            if (countLabel) countLabel.textContent = apps.length + ' registros';
+
+            if (apps.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            let html = '';
+            for (let i = 0; i < apps.length; i++) {
+                const app = apps[i];
+                const appColor = app.color || '#9600e1';
+                const statusBadge = app.estado === 'activo'
+                    ? '<span class="inline-flex items-center gap-1.5 bg-green-500/10 border border-green-500/30 text-green-400 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Activo</span>'
+                    : (app.estado === 'mantenimiento'
+                        ? '<span class="inline-flex items-center gap-1.5 bg-orange-500/10 border border-orange-500/30 text-orange-400 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>Mantenimiento</span>'
+                        : '<span class="inline-flex items-center gap-1.5 bg-[#222] border border-[#444] text-[#666] px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-[#555]"></span>Inactivo</span>');
+
+                html += '<tr class="hover:bg-[#222] transition-colors" data-id="' + app.id + '">'
+                    + '<td class="p-4"><div class="w-8 h-8 rounded-lg border border-[#444] shadow-sm" style="background-color:' + appColor + ';"></div></td>'
+                    + '<td class="p-4"><div class="font-bold text-white">' + app.nombre + '</div><div class="text-[10px] text-[#666] uppercase font-black mt-0.5">ID: ' + app.id + '</div></td>'
+                    + '<td class="p-4 text-[#AAA] max-w-[250px]"><div class="truncate">' + (app.descripcion || '—') + '</div></td>'
+                    + '<td class="p-4"><span class="text-white font-black font-mono">' + (app.ticketsCount || 0) + '</span></td>'
+                    + '<td class="p-4">' + statusBadge + '</td>'
+                    + '<td class="p-4 text-right">'
+                    + '  <div class="flex justify-end gap-2">'
+                    + '    <button class="edit-app-btn bg-[#222] border border-[#444] text-blue-400 px-2 py-1.5 rounded hover:bg-[#333] hover:text-blue-300 transition-colors" data-id="' + app.id + '" title="Editar">'
+                    + '      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>'
+                    + '    </button>'
+                    + '    <button class="toggle-app-btn bg-[#222] border border-[#444] text-yellow-400 px-2 py-1.5 rounded hover:bg-[#333] hover:text-yellow-300 transition-colors" data-id="' + app.id + '" title="' + (app.estado === 'activo' ? 'Desactivar' : 'Activar') + '">'
+                    + '      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><' + (app.estado === 'activo' ? 'line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"' : 'path d="M9 12l2 2 4-4"') + '/></svg>'
+                    + '    </button>'
+                    + '    <button class="delete-app-btn bg-[#222] border border-[#444] text-red-400 px-2 py-1.5 rounded hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/30 transition-colors" data-id="' + app.id + '" title="Eliminar">'
+                    + '      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>'
+                    + '    </button>'
+                    + '  </div>'
+                    + '</td>'
+                    + '</tr>';
+            }
+            tbody.innerHTML = html;
+        }
+
+        function openAddModal() {
+            editingId = null;
+            el('app-modal-title').textContent = 'Agregar Aplicación';
+            (el('app-name') as HTMLInputElement).value = '';
+            (el('app-desc') as HTMLInputElement).value = '';
+            (el('app-status') as HTMLSelectElement).value = 'activo';
+            (el('app-color') as HTMLInputElement).value = '#9600e1';
+            el('app-color-hex').textContent = '#9600e1';
+            modal.classList.remove('hidden');
+        }
+
+        function openEditModal(id: string) {
+            const app = apps.find(a => a.id === id);
+            if (!app) return;
+
+            editingId = id;
+            el('app-modal-title').textContent = 'Editar Aplicación';
+            (el('app-name') as HTMLInputElement).value = app.nombre;
+            (el('app-desc') as HTMLInputElement).value = app.descripcion || '';
+            (el('app-status') as HTMLSelectElement).value = app.estado;
+            (el('app-color') as HTMLInputElement).value = app.color || '#9600e1';
+            el('app-color-hex').textContent = (app.color || '#9600e1');
+            modal.classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            modal.classList.add('hidden');
+            editingId = null;
+        }
+
+        async function saveApp() {
+            const nombre = (el('app-name') as HTMLInputElement).value.trim();
+            const descripcion = (el('app-desc') as HTMLInputElement).value.trim();
+            const estado = (el('app-status') as HTMLSelectElement).value;
+            const color = (el('app-color') as HTMLInputElement).value;
+
+            if (!nombre) { el('app-name').focus(); return; }
+            if (!descripcion) { el('app-desc').focus(); return; }
+
+            try {
+                if (editingId) {
+                    const response = await fetch(`${API_URL}/api/aplicaciones/${editingId}`, {
+                        method: "PUT",
+                        headers,
+                        body: JSON.stringify({ nombre, descripcion, estado, color })
+                    });
+                    if (response.ok) {
+                        showToast('Aplicación "' + nombre + '" actualizada correctamente');
+                        closeAddModal();
+                        await renderAll();
+                    } else {
+                        alert("Error al actualizar la aplicación");
+                    }
+                } else {
+                    const slug = slugify(nombre);
+                    const response = await fetch(`${API_URL}/api/aplicaciones`, {
+                        method: "POST",
+                        headers,
+                        body: JSON.stringify({ nombre, descripcion, estado, color, slug })
+                    });
+                    if (response.ok) {
+                        showToast('Aplicación "' + nombre + '" agregada exitosamente');
+                        closeAddModal();
+                        await renderAll();
+                    } else {
+                        alert("Error al agregar la aplicación");
+                    }
+                }
+            } catch (err) {
+                console.error("Error saving app:", err);
+            }
+        }
+
+        function openDeleteModal(id: string) {
+            const app = apps.find(a => a.id === id);
+            if (!app) return;
+            deletingId = id;
+            el('delete-app-name').textContent = '"' + app.nombre + '"';
+            deleteModal.classList.remove('hidden');
+        }
+        function closeDeleteModal() {
+            deleteModal.classList.add('hidden');
+            deletingId = null;
+        }
+        async function confirmDelete() {
+            if (!deletingId) return;
+            try {
+                const response = await fetch(`${API_URL}/api/aplicaciones/${deletingId}`, {
+                    method: "DELETE",
+                    headers
+                });
+                if (response.ok) {
+                    showToast('Aplicación eliminada del catálogo');
+                    closeDeleteModal();
+                    await renderAll();
+                } else {
+                    alert("Error al eliminar la aplicación");
+                }
+            } catch (err) {
+                console.error("Error deleting app:", err);
+            }
+        }
+
+        async function toggleApp(id: string) {
+            const app = apps.find(a => a.id === id);
+            if (!app) return;
+            const nuevoEstado = app.estado === 'activo' ? 'inactivo' : 'activo';
+            try {
+                const response = await fetch(`${API_URL}/api/aplicaciones/${id}/estado`, {
+                    method: "PUT",
+                    headers,
+                    body: JSON.stringify({ estado: nuevoEstado })
+                });
+                if (response.ok) {
+                    showToast('"' + app.nombre + '" ahora está ' + nuevoEstado);
+                    await renderAll();
+                } else {
+                    alert("Error al cambiar el estado");
+                }
+            } catch (err) {
+                console.error("Error toggling app status:", err);
+            }
+        }
+
+        (window as any).openEditModal = openEditModal;
+        (window as any).openDeleteModal = openDeleteModal;
+        (window as any).toggleApp = toggleApp;
+
+        el('btn-add-app').addEventListener('click', openAddModal);
+        el('app-modal-close').addEventListener('click', closeAddModal);
+        el('app-modal-cancel').addEventListener('click', closeAddModal);
+        el('app-modal-confirm').addEventListener('click', saveApp);
+        el('delete-modal-close').addEventListener('click', closeDeleteModal);
+        el('delete-modal-cancel').addEventListener('click', closeDeleteModal);
+        el('delete-modal-confirm').addEventListener('click', confirmDelete);
+
+        el('app-color').addEventListener('input', function(this: HTMLInputElement) {
+            el('app-color-hex').textContent = this.value;
+        });
+
+        modal.addEventListener('click', function(e) { if (e.target === modal) closeAddModal(); });
+        deleteModal.addEventListener('click', function(e) { if (e.target === deleteModal) closeDeleteModal(); });
+
+        document.addEventListener('click', function(e) {
+            const target = e.target as HTMLElement;
+            const editBtn = target.closest('.edit-app-btn') as HTMLElement;
+            if (editBtn) { openEditModal(editBtn.dataset.id!); return; }
+
+            const deleteBtn = target.closest('.delete-app-btn') as HTMLElement;
+            if (deleteBtn) { openDeleteModal(deleteBtn.dataset.id!); return; }
+
+            const toggleBtn = target.closest('.toggle-app-btn') as HTMLElement;
+            if (toggleBtn) { toggleApp(toggleBtn.dataset.id!); return; }
+        });
+
+        await renderAll();
+
+    })();
+    </script>
+</Layout>

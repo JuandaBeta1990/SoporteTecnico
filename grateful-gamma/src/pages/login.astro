@@ -1,0 +1,169 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Acceso Seguro">
+    <div class="flex-1 flex flex-col items-center justify-center relative overflow-hidden px-4">
+        
+        <!-- Decorative Background Elements for Dark Mode -->
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] right-[-5%] w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <!-- Meta info floating top right -->
+        <div class="absolute top-8 right-8 flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-[#222] border border-[#333] px-3 py-1.5 rounded text-[#AAA]">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                <span>Sistema Operativo</span>
+            </div>
+            <div class="bg-[#222] border border-[#333] px-3 py-1.5 rounded text-[#AAA]">
+                v1.0.4 - Producción
+            </div>
+        </div>
+
+        <div class="relative w-full max-w-md bg-[#1A1A1A]/80 backdrop-blur-xl p-10 rounded-xl border border-[#333] shadow-[0_0_40px_rgb(0,0,0,0.5)] z-10">
+            
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#222] border border-[#444] mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-brand-primary"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <h1 class="text-[20px] font-bold text-white tracking-tight">Acceso Seguro</h1>
+                <p class="text-[#888] mt-2">Identifícate para ingresar al portal corporativo de tickets.</p>
+            </div>
+
+            <div id="error-message" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded text-sm text-center mb-4"></div>
+
+            <form id="login-form" class="space-y-6">
+                <div class="space-y-2">
+                    <label class="block font-bold uppercase tracking-wider text-[#999]">Correo Electrónico</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#666]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        </div>
+                        <input
+                            id="login-email"
+                            type="email"
+                            class="w-full bg-[#222] border border-[#333] pl-9 p-3 rounded outline-none focus:border-brand-primary focus:bg-[#2A2A2A] transition-all text-white placeholder-[#555]"
+                            placeholder="usuario@simplificalo.ai"
+                            required
+                        />
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="block font-bold uppercase tracking-wider text-[#999]">Contraseña</label>
+                        <a href="#" class="font-bold text-brand-primary hover:text-[#B366FF] hover:underline transition-colors">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#666]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5"/></svg>
+                        </div>
+                        <input
+                            id="login-password"
+                            type="password"
+                            class="w-full bg-[#222] border border-[#333] pl-9 p-3 rounded outline-none focus:border-brand-primary focus:bg-[#2A2A2A] transition-all text-white placeholder-[#555]"
+                            placeholder="••••••••"
+                            required
+                        />
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button id="submit-btn" type="submit" class="w-full bg-brand-primary text-white font-bold py-3.5 rounded hover:bg-[#8300C4] hover:shadow-[0_0_15px_rgb(150,0,225,0.4)] transition-all active:scale-[0.98] flex justify-center items-center gap-2">
+                        <span>INGRESAR AL SISTEMA</span>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-8 text-center border-t border-[#333] pt-6">
+                <p class="text-[#777]">
+                    El acceso a este sistema está restringido a personal y clientes autorizados. Todo uso es auditado.
+                </p>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    import { supabase, API_URL } from "../lib/supabase";
+
+    const loginForm = document.getElementById("login-form") as HTMLFormElement;
+    const emailInput = document.getElementById("login-email") as HTMLInputElement;
+    const passwordInput = document.getElementById("login-password") as HTMLInputElement;
+    const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement;
+    const errorMessage = document.getElementById("error-message") as HTMLDivElement;
+
+    // Check if user is already logged in and redirect based on role
+    supabase.auth.onAuthStateChange(async (event, session) => {
+        if (session) {
+            try {
+                // Fetch profile and roles from Express Backend API
+                const response = await fetch(`${API_URL}/api/perfiles/me`, {
+                    headers: {
+                        "Authorization": `Bearer ${session.access_token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("El servidor backend no devolvió un perfil válido. Asegúrate de que el backend está corriendo.");
+                }
+
+                const profile = await response.json();
+
+                // Redirect based on the retrieved role name
+                const roleName = (profile?.roles as any)?.nombre_rol?.toLowerCase() || "";
+                if (roleName.includes("agente") || roleName.includes("admin")) {
+                    window.location.href = "/admin/dashboard";
+                } else {
+                    window.location.href = "/portal/tickets";
+                }
+            } catch (err: any) {
+                console.error("Authentication or profiling error:", err);
+                if (errorMessage) {
+                    errorMessage.textContent = err.message || "Error al conectar con el servidor backend.";
+                    errorMessage.classList.remove("hidden");
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = "<span>INGRESAR AL SISTEMA</span>";
+                }
+                // Sign out to clean up half-logged in session
+                await supabase.auth.signOut();
+            }
+        }
+    });
+
+    if (loginForm) {
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errorMessage.classList.add("hidden");
+            errorMessage.textContent = "";
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>INGRESANDO...</span>
+            `;
+
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (error) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = "<span>INGRESAR AL SISTEMA</span>";
+                
+                errorMessage.textContent = error.message === "Invalid login credentials"
+                    ? "Credenciales de acceso incorrectas. Verifica tu correo y contraseña."
+                    : error.message;
+                errorMessage.classList.remove("hidden");
+            }
+        });
+    }
+</script>

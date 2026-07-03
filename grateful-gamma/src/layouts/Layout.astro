@@ -1,0 +1,125 @@
+---
+interface Props {
+	title: string;
+}
+const { title } = Astro.props;
+import LiveChatWidget from '../components/LiveChatWidget.astro';
+---
+
+<html lang="es">
+	<head>
+		<title>{title} | Simplificalo.AI</title>
+		<meta charset="utf-8" />
+		<script is:inline>
+			(function() {
+				const STORAGE_KEY = 'simplificalo_applications';
+				if (!localStorage.getItem(STORAGE_KEY)) {
+					const defaultApps = [
+						{ id: "conecta2", name: "Conecta2 Studio", description: "Gestión de conexiones y automatización", status: "activo", ticketsCount: 45, color: "#9600e1" },
+						{ id: "detecta2", name: "Detecta2", description: "Monitoreo y detección de fallas en tiempo real", status: "activo", ticketsCount: 12, color: "#3b82f6" },
+						{ id: "gestiona2", name: "Gestiona2", description: "Administración de recursos e inventario", status: "activo", ticketsCount: 38, color: "#10b981" },
+						{ id: "gosen", name: "Gosen", description: "Portal de autoservicio y feedback", status: "activo", ticketsCount: 5, color: "#f59e0b" },
+						{ id: "general", name: "Plataforma General (Simplificalo)", description: "Infraestructura global de Simplificalo.AI", status: "activo", ticketsCount: 10, color: "#ef4444" }
+					];
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultApps));
+				}
+			})();
+		</script>
+	</head>
+	<body class="bg-[#121212] text-gray-200 antialiased selection:bg-brand-primary selection:text-white flex flex-col min-h-screen font-sans">
+		<div class="h-[3px] w-full bg-gradient-to-r from-brand-dark via-brand-primary to-[#B366FF]"></div>
+
+		<nav class="sticky top-0 z-50 bg-[#1A1A1A]/90 backdrop-blur-md border-b border-[#333] py-3 px-6 flex flex-col md:flex-row justify-between items-center shadow-lg gap-4 md:gap-0">
+			<a href="/" class="text-[16px] font-bold text-white tracking-tight hover:opacity-80 transition-opacity flex items-center gap-2">
+				<div class="w-6 h-6 rounded bg-gradient-to-br from-brand-primary to-brand-dark flex items-center justify-center text-white font-black text-sm">S</div>
+				Simplificalo<span class="text-brand-primary">.AI</span>
+			</a>
+			<div class="flex flex-wrap justify-center space-x-2 md:space-x-5 items-center font-bold uppercase tracking-wider text-xs gap-y-2">
+				<a href="/portal/tickets" class="text-gray-400 hover:text-white transition-colors py-1">
+					Portal Clientes
+				</a>
+				<a href="/admin/dashboard" class="text-gray-400 hover:text-white transition-colors py-1">
+					Dashboard Agentes
+				</a>
+				<a href="/reincidencia" class="text-gray-400 hover:text-white transition-colors py-1">
+					Reincidencias
+				</a>
+				<a href="/status" class="text-gray-400 hover:text-white transition-colors py-1 flex items-center gap-1.5">
+					<span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+					Status
+				</a>
+				<div class="w-[1px] h-4 bg-[#333] mx-2"></div>
+				<button id="logout-btn" class="bg-[#2a2a2a] border border-[#444] text-white px-4 py-1.5 rounded hover:bg-brand-primary hover:border-brand-primary transition-all active:scale-95 shadow-md">
+					Cerrar Sesión
+				</button>
+			</div>
+		</nav>
+
+		<div class="flex-1 flex flex-col w-full relative overflow-hidden">
+			<!-- Subtle glow in the background for dark mode -->
+			<div class="absolute top-0 left-1/2 -translate-x-1/2 w-[80%] h-[300px] bg-brand-primary/5 blur-[120px] pointer-events-none rounded-full"></div>
+			<div class="relative z-10 flex flex-col flex-1">
+				<slot />
+			</div>
+		</div>
+
+		<footer class="mt-auto border-t border-[#333] py-4 bg-[#161616] text-[#777] text-xs">
+			<div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center px-6">
+				<div class="flex items-center gap-3">
+					<p class="font-bold text-[#999]">© 2026 Simplificalo.AI</p>
+					<span class="w-1 h-1 rounded-full bg-[#555]"></span>
+					<p>Información Confidencial</p>
+				</div>
+				<div class="flex items-center gap-4 mt-2 md:mt-0">
+					<div class="flex items-center gap-1.5">
+						<span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+						<span class="text-green-500 font-bold uppercase tracking-wider">Sistemas Operativos</span>
+					</div>
+				</div>
+			</div>
+		</footer>
+		<LiveChatWidget />
+		<script>
+			import { supabase } from '../lib/supabase';
+			const logoutBtn = document.getElementById('logout-btn');
+			if (logoutBtn) {
+				logoutBtn.addEventListener('click', async () => {
+					try {
+						await supabase.auth.signOut();
+					} catch (err) {
+						console.error("Error signing out:", err);
+					}
+					window.location.href = '/login';
+				});
+			}
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--font-sans: Arial, Helvetica, sans-serif;
+	}
+	html {
+		font-size: 14px;
+	}
+	body {
+		font-family: var(--font-sans);
+		font-size: 14px;
+	}
+	/* Custom scrollbar for dark theme */
+	::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+	::-webkit-scrollbar-track {
+		background: #121212; 
+	}
+	::-webkit-scrollbar-thumb {
+		background: #333; 
+		border-radius: 4px;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: #555; 
+	}
+</style>

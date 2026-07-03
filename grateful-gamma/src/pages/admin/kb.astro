@@ -1,0 +1,837 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminSidebar from "../../components/AdminSidebar.astro";
+---
+
+<Layout title="Dashboard Agente - Base de Conocimientos RAG">
+    <div class="flex flex-1 h-[calc(100vh-60px)] overflow-hidden bg-[#121212] font-sans">
+        <AdminSidebar activePage="kb" />
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden relative p-8">
+            <header class="mb-8 flex justify-between items-end border-b border-[#333] pb-6 shrink-0">
+                <div>
+                    <h1 class="text-3xl font-black text-white mb-2">Base de Conocimientos (Motor RAG)</h1>
+                    <p class="text-[#AAA] font-medium">Gestiona documentos vectoriales y prueba consultas del Copiloto AI.</p>
+                </div>
+            </header>
+
+            <!-- Grid Layout -->
+            <div class="flex-1 flex gap-8 overflow-hidden">
+                <!-- Columna Izquierda: Gestión de Bases y Documentos (40%) -->
+                <div class="w-[42%] flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar shrink-0">
+                    
+                    <!-- Bases de Conocimiento Section -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-white font-black text-sm uppercase tracking-wider">Bases de Conocimiento</h2>
+                            <button id="create-kb-btn" class="bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white border border-brand-primary/30 px-3 py-1.5 rounded text-xs font-bold transition-all active:scale-95 flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Nueva Base
+                            </button>
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="kb-select" class="flex-1 bg-[#121212] border border-[#444] text-white text-sm font-bold px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors cursor-pointer">
+                                <option value="">Cargando bases...</option>
+                            </select>
+                            <button id="delete-kb-btn" class="bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/20 px-3 rounded-lg transition-colors" title="Eliminar Base Seleccionada">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Autoservicio y Calidad Panel -->
+                    <div id="autoservicio-panel" class="hidden bg-[#1A1A1A] border border-[#333] rounded-xl p-5 shadow-sm">
+                        <h2 class="text-white font-black text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-brand-primary"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Autoservicio y Calidad Copiloto
+                        </h2>
+                        
+                        <!-- Métricas -->
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="bg-[#121212] border border-[#2b2b2b] p-3 rounded-xl text-center shadow-inner">
+                                <span class="block text-[9px] font-black text-[#555] uppercase tracking-wider mb-1">Aceptación</span>
+                                <span id="copilot-acceptance-rate" class="text-lg font-black text-white font-mono tracking-tight">—</span>
+                            </div>
+                            <div class="bg-[#121212] border border-[#2b2b2b] p-3 rounded-xl text-center shadow-inner">
+                                <span class="block text-[9px] font-black text-[#555] uppercase tracking-wider mb-1">Sugerencias (U/D)</span>
+                                <span id="copilot-ratio" class="text-xs font-black text-[#888] font-mono mt-1 block">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Indicador de Calidad -->
+                        <div class="flex items-center justify-between mb-4 bg-[#121212] border border-[#2b2b2b] px-3.5 py-2.5 rounded-xl">
+                            <span class="text-xs text-[#888] font-bold">Nivel de Calidad</span>
+                            <span id="copilot-quality-badge" class="inline-flex items-center gap-1 bg-[#222] border border-[#333] text-[#AAA] px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider">—</span>
+                        </div>
+
+                        <!-- Switch Autoservicio -->
+                        <div class="flex items-center justify-between border-t border-[#222] pt-4">
+                            <div class="pr-2">
+                                <p class="text-white font-bold text-xs">Modo Autoservicio Activo</p>
+                                <p class="text-[9px] text-[#666] font-medium leading-relaxed mt-0.5">Respuestas RAG directas a clientes si la confianza es alta (>= 70%).</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" id="autoservicio-toggle" class="sr-only peer">
+                                <div class="w-11 h-6 bg-[#333] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-primary"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Documentos Section -->
+                    <div id="docs-panel" class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 shadow-sm flex-1 flex flex-col min-h-[300px] overflow-hidden">
+                        <div class="flex justify-between items-center mb-4 shrink-0">
+                            <div>
+                                <h2 class="text-white font-black text-sm uppercase tracking-wider">Documentos Ingestados</h2>
+                                <p class="text-[10px] text-[#666] font-bold" id="doc-count-label">Selecciona una base para ver documentos</p>
+                            </div>
+                            <button id="add-doc-btn" class="hidden bg-brand-primary hover:bg-[#8300C4] text-white px-3 py-1.5 rounded text-xs font-bold transition-all active:scale-95 items-center gap-1 shadow-lg shadow-brand-primary/10">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Agregar Doc
+                            </button>
+                        </div>
+
+                        <!-- Lista de Documentos -->
+                        <div id="docs-list" class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-[#222] pr-1">
+                            <div class="text-center py-10 text-[#666] text-xs italic">
+                                Por favor selecciona una base de conocimientos arriba para listar sus archivos vectorizados.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Sandbox de Búsqueda Semántica RAG (58%) -->
+                <div class="flex-1 bg-[#1A1A1A] border border-[#333] rounded-xl p-6 shadow-sm flex flex-col h-full overflow-hidden">
+                    <div class="mb-5 shrink-0">
+                        <h2 class="text-white font-black text-sm uppercase tracking-wider mb-1 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-brand-primary"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Sandbox de Consulta Semántica RAG
+                        </h2>
+                        <p class="text-xs text-[#888]">Prueba cómo responde la IA utilizando el contenido vectorial actual.</p>
+                    </div>
+
+                    <!-- Buscador -->
+                    <div class="relative mb-6 shrink-0">
+                        <input id="rag-query-input" type="text" placeholder="Haz una pregunta técnica sobre los documentos..." disabled class="w-full bg-[#121212] border border-[#333] p-4 pl-12 pr-24 rounded-xl outline-none focus:border-brand-primary text-white text-sm shadow-sm placeholder-[#555] transition-all disabled:opacity-50" />
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-4 top-4.5 text-[#555]"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <button id="rag-query-btn" disabled class="absolute right-2.5 top-2.5 bg-brand-primary hover:bg-[#8300C4] text-white px-5 py-2 rounded-lg text-xs font-bold transition-all disabled:opacity-50">PROBAR</button>
+                    </div>
+
+                    <!-- Área de Visualización del Sandbox -->
+                    <div class="flex-1 overflow-y-auto custom-scrollbar flex flex-col border border-[#2c2c2c] rounded-xl bg-[#121212] p-5 relative">
+                        <div id="sandbox-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 text-[#555]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-2 opacity-30"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <p class="text-xs font-bold">Consola de Resultados RAG</p>
+                            <p class="text-[10px] max-w-xs mt-1">Escribe una pregunta arriba para activar el motor de búsqueda semántica de Gemini y analizar la respuesta contextualizada.</p>
+                        </div>
+
+                        <!-- Cargando -->
+                        <div id="sandbox-loading" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-[#121212]/90 text-[#888] gap-3">
+                            <div class="w-8 h-8 border-3 border-brand-primary border-t-transparent rounded-full animate-spin"></div>
+                            <span class="text-xs font-bold">Analizando similitud vectorial y generando respuesta...</span>
+                        </div>
+
+                        <!-- Resultados Reales -->
+                        <div id="sandbox-results" class="hidden flex-1 flex flex-col gap-5 text-sm">
+                            <div>
+                                <h4 class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1.5">Respuesta de Copiloto AI</h4>
+                                <div id="sandbox-answer" class="text-white bg-[#1A1A1A] border border-[#2b2b2b] p-4 rounded-xl leading-relaxed whitespace-pre-wrap"></div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h4 class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1.5">Similitud Vectorial</h4>
+                                    <div class="bg-[#1A1A1A] border border-[#2b2b2b] px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+                                        <div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                                        <span id="sandbox-similarity" class="text-white font-bold">0.00%</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1.5">Acción Recomendada</h4>
+                                    <div class="bg-[#1A1A1A] border border-[#2b2b2b] px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+                                        <span id="sandbox-action" class="text-white font-bold">—</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex-1 flex flex-col min-h-[150px]">
+                                <h4 class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1.5">Fuentes de la Base de Conocimiento</h4>
+                                <div id="sandbox-sources" class="flex-1 bg-[#1A1A1A] border border-[#2b2b2b] rounded-xl p-3 divide-y divide-[#222] overflow-y-auto custom-scrollbar">
+                                    <!-- List of sources -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: CREAR BASE DE CONOCIMIENTO -->
+    <div id="create-kb-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-xl w-full max-w-md shadow-2xl flex flex-col">
+            <div class="p-5 border-b border-[#333] bg-[#161616] flex justify-between items-center">
+                <h3 class="text-white font-black text-base uppercase tracking-wider">Nueva Base de Conocimiento</h3>
+                <button onclick="document.getElementById('create-kb-modal').classList.add('hidden')" class="text-[#888] hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Nombre de la Base <span class="text-red-500">*</span></label>
+                    <input id="new-kb-name" type="text" placeholder="Ej: Protocolos de Infraestructura y Redes" class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Descripción</label>
+                    <textarea id="new-kb-desc" rows="3" placeholder="Ej: Documentos de configuración y soporte de VPN, cortafuegos y switches..." class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary resize-none placeholder-[#555]"></textarea>
+                </div>
+            </div>
+            <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3 rounded-b-xl">
+                <button onclick="document.getElementById('create-kb-modal').classList.add('hidden')" class="px-4 py-2 rounded bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-xs transition-colors">Cancelar</button>
+                <button id="confirm-create-kb-btn" class="px-5 py-2 rounded bg-brand-primary hover:bg-[#8300C4] text-white font-black text-xs shadow-lg shadow-brand-primary/10 transition-all flex items-center gap-1">CREAR BASE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INGESTAR DOCUMENTO DE CONOCIMIENTO -->
+    <div id="add-doc-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-5 border-b border-[#333] bg-[#161616] flex justify-between items-center shrink-0">
+                <h3 class="text-white font-black text-base uppercase tracking-wider">Ingestar Documento RAG</h3>
+                <button onclick="document.getElementById('add-doc-modal').classList.add('hidden')" class="text-[#888] hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+                <div class="bg-blue-500/10 border border-blue-500/20 p-4 rounded-lg flex items-start gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400 mt-0.5 shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <p class="text-xs text-blue-200">
+                        El documento ingresado será fragmentado en fragmentos semánticos (chunks) de 450 palabras y procesado por el modelo de embeddings de Gemini. Estará disponible para el Copiloto de forma asíncrona en unos segundos.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Nombre del Archivo <span class="text-red-500">*</span></label>
+                        <input id="new-doc-name" type="text" placeholder="Ej: Politica_VPN_SOP-100.txt" class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Tipo de Archivo</label>
+                        <select id="new-doc-type" class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary">
+                            <option value="text/plain">Archivo de Texto Plano (.txt)</option>
+                            <option value="text/markdown">Markdown (.md)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Producto Asociado</label>
+                        <select id="new-doc-app" class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary">
+                            <option value="">Ninguno (General)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Contenido de Texto del Documento <span class="text-red-500">*</span></label>
+                    <textarea id="new-doc-text" rows="10" placeholder="Escribe o pega el contenido completo del documento aquí para procesar..." class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary resize-none placeholder-[#555] font-mono text-xs"></textarea>
+                </div>
+            </div>
+            <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3 shrink-0 rounded-b-xl">
+                <button onclick="document.getElementById('add-doc-modal').classList.add('hidden')" class="px-4 py-2 rounded bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-xs transition-colors">Cancelar</button>
+                <button id="confirm-add-doc-btn" class="px-5 py-2 rounded bg-brand-primary hover:bg-[#8300C4] text-white font-black text-xs shadow-lg shadow-brand-primary/10 transition-all flex items-center gap-1">INGESTAR ARCHIVO</button>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    import { supabase, API_URL } from "../../lib/supabase";
+
+    // RAG types definitions
+    interface KBBase {
+        id: string;
+        nombre: string;
+        descripcion: string;
+        autoservicio_activo?: boolean;
+    }
+
+    interface KBDoc {
+        id: string;
+        nombre: string;
+        file_type: string;
+        file_size: number;
+        status: 'pending' | 'processing' | 'completed' | 'error';
+        chunks_count: number;
+        error_message?: string;
+        fecha_creacion: string;
+        aplicacion_id?: string;
+    }
+
+    interface Aplicacion {
+        id: string;
+        nombre: string;
+    }
+
+    (async function () {
+        // Auth check
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            window.location.href = "/login";
+            return;
+        }
+
+        const headers = {
+            "Authorization": `Bearer ${session.access_token}`,
+            "Content-Type": "application/json"
+        };
+
+        // DOM elements
+        const kbSelect = document.getElementById("kb-select") as HTMLSelectElement;
+        const deleteKbBtn = document.getElementById("delete-kb-btn") as HTMLButtonElement;
+        const createKbBtn = document.getElementById("create-kb-btn") as HTMLButtonElement;
+        const confirmCreateKbBtn = document.getElementById("confirm-create-kb-btn") as HTMLButtonElement;
+        const addDocBtn = document.getElementById("add-doc-btn") as HTMLButtonElement;
+        const confirmAddDocBtn = document.getElementById("confirm-add-doc-btn") as HTMLButtonElement;
+        
+        const docsList = document.getElementById("docs-list") as HTMLDivElement;
+        const docCountLabel = document.getElementById("doc-count-label") as HTMLParagraphElement;
+
+        // Sandbox DOM elements
+        const ragQueryInput = document.getElementById("rag-query-input") as HTMLInputElement;
+        const ragQueryBtn = document.getElementById("rag-query-btn") as HTMLButtonElement;
+        const sandboxPlaceholder = document.getElementById("sandbox-placeholder") as HTMLDivElement;
+        const sandboxLoading = document.getElementById("sandbox-loading") as HTMLDivElement;
+        const sandboxResults = document.getElementById("sandbox-results") as HTMLDivElement;
+        
+        const sandboxAnswer = document.getElementById("sandbox-answer") as HTMLDivElement;
+        const sandboxSimilarity = document.getElementById("sandbox-similarity") as HTMLSpanElement;
+        const sandboxAction = document.getElementById("sandbox-action") as HTMLSpanElement;
+        const sandboxSources = document.getElementById("sandbox-sources") as HTMLDivElement;
+
+        let activeBaseId = "";
+        let basesList: KBBase[] = [];
+        let docsData: KBDoc[] = [];
+        let aplicacionesList: Aplicacion[] = [];
+        let pollingTimer: number | null = null;
+
+        // Initialize lists
+        async function loadAplicaciones() {
+            try {
+                const response = await fetch(`${API_URL}/api/aplicaciones`, { headers });
+                if (response.ok) {
+                    aplicacionesList = await response.json();
+                    renderAplicacionesSelect();
+                }
+            } catch (err) {
+                console.error("Error fetching applications:", err);
+            }
+        }
+
+        function renderAplicacionesSelect() {
+            const select = document.getElementById("new-doc-app") as HTMLSelectElement;
+            if (!select) return;
+            let html = '<option value="">Ninguno (General)</option>';
+            aplicacionesList.forEach(app => {
+                html += `<option value="${app.id}">${app.nombre}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        async function loadBases() {
+            try {
+                const response = await fetch(`${API_URL}/api/knowledge/bases`, { headers });
+                if (response.ok) {
+                    basesList = await response.json();
+                    renderBasesSelect();
+                }
+            } catch (err) {
+                console.error("Error fetching bases:", err);
+            }
+        }
+
+        function renderBasesSelect() {
+            if (!kbSelect) return;
+            let html = '<option value="">Selecciona una Base de Conocimientos...</option>';
+            basesList.forEach(base => {
+                html += `<option value="${base.id}">${base.nombre}</option>`;
+            });
+            kbSelect.innerHTML = html;
+            if (activeBaseId) {
+                kbSelect.value = activeBaseId;
+            }
+        }
+
+        async function loadDocuments() {
+            if (!activeBaseId) {
+                docsList.innerHTML = `
+                    <div class="text-center py-10 text-[#666] text-xs italic">
+                        Por favor selecciona una base de conocimientos arriba para listar sus archivos vectorizados.
+                    </div>
+                `;
+                if (docCountLabel) docCountLabel.textContent = "Selecciona una base para ver documentos";
+                if (addDocBtn) addDocBtn.classList.add("hidden");
+                toggleSandboxControls(false);
+                
+                // Hide autoservicio panel
+                const autoservicioPanel = document.getElementById("autoservicio-panel");
+                if (autoservicioPanel) autoservicioPanel.classList.add("hidden");
+                return;
+            }
+
+            if (addDocBtn) addDocBtn.classList.remove("hidden");
+            toggleSandboxControls(true);
+
+            // Show autoservicio panel and load settings/metrics
+            const autoservicioPanel = document.getElementById("autoservicio-panel");
+            if (autoservicioPanel) {
+                autoservicioPanel.classList.remove("hidden");
+                loadAutoservicioSettings();
+                loadAutoservicioMetrics();
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/knowledge/bases/${activeBaseId}/documents`, { headers });
+                if (response.ok) {
+                    docsData = await response.json();
+                    renderDocuments();
+                    
+                    // Check if we need to poll due to files processing
+                    const hasProcessing = docsData.some(d => d.status === "pending" || d.status === "processing");
+                    if (hasProcessing) {
+                        startDocumentPolling();
+                    } else {
+                        stopDocumentPolling();
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading documents:", err);
+            }
+        }
+
+        function toggleSandboxControls(enabled: boolean) {
+            if (ragQueryInput) {
+                ragQueryInput.disabled = !enabled;
+                if (!enabled) ragQueryInput.value = "";
+            }
+            if (ragQueryBtn) ragQueryBtn.disabled = !enabled;
+        }
+
+        function startDocumentPolling() {
+            if (pollingTimer === null) {
+                pollingTimer = window.setInterval(loadDocuments, 3000);
+            }
+        }
+
+        function stopDocumentPolling() {
+            if (pollingTimer !== null) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
+            }
+        }
+
+        function renderDocuments() {
+            if (!docsList) return;
+
+            if (docCountLabel) {
+                docCountLabel.textContent = `${docsData.length} archivo(s) registrado(s)`;
+            }
+
+            if (docsData.length === 0) {
+                docsList.innerHTML = `
+                    <div class="text-center py-10 text-[#666] text-xs italic">
+                        Esta base de conocimientos no tiene documentos ingestados. ¡Carga uno usando el botón "+ Agregar Doc"!
+                    </div>
+                `;
+                return;
+            }
+
+            docsList.innerHTML = "";
+            docsData.forEach(doc => {
+                const div = document.createElement("div");
+                div.className = "py-3 flex flex-col gap-1.5";
+
+                const dateStr = new Date(doc.fecha_creacion).toLocaleDateString("es-CO", { day: '2-digit', month: '2-digit', year: 'numeric' });
+                
+                let badgeClass = "bg-[#222] border-[#333] text-[#AAA]";
+                let statusLabel = doc.status.toUpperCase();
+                if (doc.status === "completed") {
+                    badgeClass = "bg-green-500/10 border-green-500/20 text-green-400";
+                    statusLabel = "COMPLETADO";
+                } else if (doc.status === "processing" || doc.status === "pending") {
+                    badgeClass = "bg-yellow-500/10 border-yellow-500/20 text-yellow-500 animate-pulse";
+                    statusLabel = "PROCESANDO";
+                } else if (doc.status === "error") {
+                    badgeClass = "bg-red-500/10 border-red-500/20 text-red-400";
+                    statusLabel = "ERROR";
+                }
+
+                const app = aplicacionesList.find(a => a.id === doc.aplicacion_id);
+                const appBadge = app 
+                    ? `<span class="bg-blue-500/10 border border-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider">${app.nombre}</span>`
+                    : "";
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="min-w-0 flex-1 pr-4">
+                            <h4 class="text-white font-bold text-xs truncate" title="${doc.nombre}">${doc.nombre}</h4>
+                            <p class="text-[9px] text-[#666] font-bold mt-0.5">Ingestión: ${dateStr} • Chunks: ${doc.chunks_count}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${appBadge}
+                            <span class="border px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider ${badgeClass}">
+                                ${statusLabel}
+                            </span>
+                            <button class="delete-doc-btn text-[#555] hover:text-red-400 transition-colors p-1" data-id="${doc.id}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    ${doc.status === "error" && doc.error_message ? `<p class="text-[9px] bg-red-500/5 border border-red-500/10 text-red-400 p-1.5 rounded leading-relaxed">${doc.error_message}</p>` : ""}
+                `;
+
+                // Add delete listener
+                const deleteBtn = div.querySelector(".delete-doc-btn");
+                if (deleteBtn) {
+                    deleteBtn.addEventListener("click", async function (this: HTMLElement) {
+                        const docId = this.dataset.id;
+                        if (docId && confirm("¿Estás seguro de que deseas eliminar este documento y todos sus vectores asociados?")) {
+                            try {
+                                const { error } = await supabase.from("knowledge_documents").delete().eq("id", docId);
+                                if (!error) {
+                                    loadDocuments();
+                                } else {
+                                    alert("Error al eliminar documento: " + error.message);
+                                }
+                            } catch (err: any) {
+                                console.error("Error deleting doc:", err);
+                            }
+                        }
+                    });
+                }
+
+                docsList.appendChild(div);
+            });
+        }
+
+        // Base Selection Change
+        if (kbSelect) {
+            kbSelect.addEventListener("change", function (this: HTMLSelectElement) {
+                activeBaseId = this.value;
+                loadDocuments();
+            });
+        }
+
+        // Delete Base
+        if (deleteKbBtn) {
+            deleteKbBtn.addEventListener("click", async () => {
+                if (!activeBaseId) return;
+                if (confirm("¿Estás seguro de eliminar esta base de conocimientos y todos sus documentos asociados permanentemente?")) {
+                    try {
+                        const response = await fetch(`${API_URL}/api/knowledge/bases/${activeBaseId}`, {
+                            method: "DELETE",
+                            headers
+                        });
+                        if (response.ok) {
+                            activeBaseId = "";
+                            loadBases();
+                            loadDocuments();
+                        } else {
+                            alert("Error eliminando base de conocimientos.");
+                        }
+                    } catch (err) {
+                        console.error("Error deleting base:", err);
+                    }
+                }
+            });
+        }
+
+        // Create Base Modal Trigger
+        if (createKbBtn) {
+            createKbBtn.addEventListener("click", () => {
+                document.getElementById('create-kb-modal')!.classList.remove('hidden');
+                (document.getElementById('new-kb-name') as HTMLInputElement).value = "";
+                (document.getElementById('new-kb-desc') as HTMLTextAreaElement).value = "";
+            });
+        }
+
+        // Confirm Create Base
+        if (confirmCreateKbBtn) {
+            confirmCreateKbBtn.addEventListener("click", async () => {
+                const name = (document.getElementById('new-kb-name') as HTMLInputElement).value.trim();
+                const desc = (document.getElementById('new-kb-desc') as HTMLTextAreaElement).value.trim();
+
+                if (!name) {
+                    alert("El nombre es requerido.");
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/api/knowledge/bases`, {
+                        method: "POST",
+                        headers,
+                        body: JSON.stringify({ nombre: name, descripcion: desc })
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        activeBaseId = data.id;
+                        document.getElementById('create-kb-modal')!.classList.add('hidden');
+                        await loadBases();
+                        await loadDocuments();
+                    } else {
+                        const errData = await response.json();
+                        alert("Error creando base: " + (errData.error || response.statusText));
+                    }
+                } catch (err) {
+                    console.error("Error creating base:", err);
+                }
+            });
+        }
+
+        // Add Document Modal Trigger
+        if (addDocBtn) {
+            addDocBtn.addEventListener("click", () => {
+                document.getElementById('add-doc-modal')!.classList.remove('hidden');
+                (document.getElementById('new-doc-name') as HTMLInputElement).value = "";
+                (document.getElementById('new-doc-text') as HTMLTextAreaElement).value = "";
+                (document.getElementById('new-doc-type') as HTMLSelectElement).value = "text/plain";
+                (document.getElementById('new-doc-app') as HTMLSelectElement).value = "";
+            });
+        }
+
+        // Confirm Add Document (Ingest)
+        if (confirmAddDocBtn) {
+            confirmAddDocBtn.addEventListener("click", async () => {
+                const nombre = (document.getElementById('new-doc-name') as HTMLInputElement).value.trim();
+                const fileType = (document.getElementById('new-doc-type') as HTMLSelectElement).value;
+                const textContent = (document.getElementById('new-doc-text') as HTMLTextAreaElement).value.trim();
+                const aplicacion_id = (document.getElementById('new-doc-app') as HTMLSelectElement).value;
+
+                if (!nombre || !textContent) {
+                    alert("Todos los campos obligatorios (*) son requeridos.");
+                    return;
+                }
+
+                try {
+                    // Show processing UI or visual indicator
+                    confirmAddDocBtn.disabled = true;
+                    confirmAddDocBtn.textContent = "INGESTANDO...";
+
+                    const response = await fetch(`${API_URL}/api/knowledge/bases/${activeBaseId}/documents`, {
+                        method: "POST",
+                        headers,
+                        body: JSON.stringify({
+                            nombre,
+                            fileType,
+                            fileSize: textContent.length,
+                            textContent,
+                            aplicacion_id: aplicacion_id || null
+                        })
+                    });
+
+                    confirmAddDocBtn.disabled = false;
+                    confirmAddDocBtn.textContent = "INGESTAR ARCHIVO";
+
+                    if (response.ok) {
+                        document.getElementById('add-doc-modal')!.classList.add('hidden');
+                        await loadDocuments();
+                    } else {
+                        const errData = await response.json();
+                        alert("Error al cargar documento: " + (errData.error || response.statusText));
+                    }
+                } catch (err) {
+                    confirmAddDocBtn.disabled = false;
+                    confirmAddDocBtn.textContent = "INGESTAR ARCHIVO";
+                    console.error("Error uploading doc:", err);
+                }
+            });
+        }
+
+        // RAG Query Sandbox Search
+        async function runSandboxQuery() {
+            if (!ragQueryInput || !ragQueryInput.value.trim() || !activeBaseId) return;
+            const question = ragQueryInput.value.trim();
+
+            if (sandboxPlaceholder) sandboxPlaceholder.classList.add("hidden");
+            if (sandboxLoading) sandboxLoading.classList.remove("hidden");
+            if (sandboxResults) sandboxResults.classList.add("hidden");
+
+            try {
+                const response = await fetch(`${API_URL}/api/knowledge/search`, {
+                    method: "POST",
+                    headers,
+                    body: JSON.stringify({
+                        knowledgeBaseId: activeBaseId,
+                        question,
+                        confidenceThreshold: 0.5
+                    })
+                });
+
+                if (sandboxLoading) sandboxLoading.classList.add("hidden");
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (sandboxResults) sandboxResults.classList.remove("hidden");
+
+                    if (sandboxAnswer) {
+                        sandboxAnswer.textContent = result.answer;
+                    }
+
+                    if (sandboxAction) {
+                        sandboxAction.textContent = result.escalate ? "ESCALAR A HUMANO" : "RESOLVER CON IA";
+                        sandboxAction.className = result.escalate 
+                            ? "text-yellow-500 font-bold" 
+                            : "text-green-500 font-bold";
+                    }
+
+                    let highestSim = 0;
+                    if (result.sources && result.sources.length > 0) {
+                        highestSim = Math.max(...result.sources.map((s: any) => s.similarity));
+                        
+                        // Render sources list
+                        let sourcesHtml = "";
+                        result.sources.forEach((s: any) => {
+                            sourcesHtml += `
+                                <div class="py-2 flex justify-between items-center text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#888]"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                        <span class="text-white font-bold">${s.documentName}</span>
+                                    </div>
+                                    <span class="bg-brand-primary/10 text-brand-primary px-1.5 py-0.5 rounded font-black text-[9px]">
+                                        SIMILITUD: ${(s.similarity * 100).toFixed(1)}%
+                                    </span>
+                                </div>
+                            `;
+                        });
+                        if (sandboxSources) sandboxSources.innerHTML = sourcesHtml;
+                    } else {
+                        if (sandboxSources) {
+                            sandboxSources.innerHTML = `
+                                <div class="text-center py-6 text-[#555] text-xs italic">
+                                    No se utilizaron fuentes de base de conocimiento (Confianza inferior al umbral).
+                                </div>
+                            `;
+                        }
+                    }
+
+                    if (sandboxSimilarity) {
+                        sandboxSimilarity.textContent = (highestSim * 100).toFixed(1) + "%";
+                    }
+                } else {
+                    alert("Error en la consulta RAG.");
+                }
+            } catch (err) {
+                if (sandboxLoading) sandboxLoading.classList.add("hidden");
+                console.error("Error during sandbox query:", err);
+            }
+        }
+
+        if (ragQueryBtn) {
+            ragQueryBtn.addEventListener("click", runSandboxQuery);
+        }
+        if (ragQueryInput) {
+            ragQueryInput.addEventListener("keypress", (e: KeyboardEvent) => {
+                if (e.key === "Enter") {
+                    runSandboxQuery();
+                }
+            });
+        }
+
+        async function loadAutoservicioSettings() {
+            if (!activeBaseId) return;
+            try {
+                const base = basesList.find(b => b.id === activeBaseId);
+                if (base) {
+                    const toggle = document.getElementById("autoservicio-toggle") as HTMLInputElement;
+                    if (toggle) {
+                        toggle.checked = !!base.autoservicio_activo;
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading autoservicio settings:", err);
+            }
+        }
+
+        async function loadAutoservicioMetrics() {
+            if (!activeBaseId) return;
+            
+            const acceptanceRateEl = document.getElementById("copilot-acceptance-rate");
+            const ratioEl = document.getElementById("copilot-ratio");
+            const badgeEl = document.getElementById("copilot-quality-badge");
+            
+            try {
+                const response = await fetch(`${API_URL}/api/knowledge/bases/${activeBaseId}/metrics`, { headers });
+                if (response.ok) {
+                    const metrics = await response.json();
+                    
+                    if (acceptanceRateEl) {
+                        acceptanceRateEl.textContent = (metrics.acceptanceRate * 100).toFixed(1) + "%";
+                    }
+                    if (ratioEl) {
+                        ratioEl.textContent = `${metrics.used} U / ${metrics.discarded} D`;
+                    }
+                    if (badgeEl) {
+                        const rate = metrics.acceptanceRate;
+                        if (metrics.used === 0 && metrics.discarded === 0) {
+                            badgeEl.className = "inline-flex items-center gap-1 bg-[#222] border border-[#333] text-[#888] px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider";
+                            badgeEl.textContent = "Sin datos";
+                        } else if (rate >= 0.7) {
+                            badgeEl.className = "inline-flex items-center gap-1 bg-green-500/10 border border-green-500/20 text-green-400 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider";
+                            badgeEl.textContent = "Alta (Listo)";
+                        } else if (rate >= 0.4) {
+                            badgeEl.className = "inline-flex items-center gap-1 bg-orange-500/10 border border-orange-500/20 text-orange-400 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider";
+                            badgeEl.textContent = "Media";
+                        } else {
+                            badgeEl.className = "inline-flex items-center gap-1 bg-red-500/10 border border-red-500/20 text-red-400 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider";
+                            badgeEl.textContent = "Baja";
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading metrics:", err);
+            }
+        }
+
+        // Toggle Autoservicio change listener
+        const autoservicioToggle = document.getElementById("autoservicio-toggle") as HTMLInputElement;
+        if (autoservicioToggle) {
+            autoservicioToggle.addEventListener("change", async function(this: HTMLInputElement) {
+                if (!activeBaseId) return;
+                const active = this.checked;
+                
+                try {
+                    const response = await fetch(`${API_URL}/api/knowledge/bases/${activeBaseId}`, {
+                        method: "PATCH",
+                        headers,
+                        body: JSON.stringify({ autoservicio_activo: active })
+                    });
+                    
+                    if (response.ok) {
+                        const updatedBase = await response.json();
+                        const idx = basesList.findIndex(b => b.id === activeBaseId);
+                        if (idx !== -1) {
+                            basesList[idx] = updatedBase;
+                        }
+                        loadAutoservicioMetrics();
+                    } else {
+                        alert("Error al actualizar la configuración de autoservicio.");
+                        this.checked = !active;
+                    }
+                } catch (err) {
+                    console.error("Error toggling autoservicio:", err);
+                    alert("Error de conexión al guardar la configuración.");
+                    this.checked = !active;
+                }
+            });
+        }
+
+        // Initialize page
+        await loadAplicaciones();
+        await loadBases();
+
+    })();
+</script>
+
+<style>
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #555; }
+</style>

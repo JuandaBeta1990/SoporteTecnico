@@ -1,0 +1,283 @@
+---
+interface Props {
+    activePage?: string;
+}
+
+const { activePage = "dashboard" } = Astro.props;
+
+const isActive = (page: string) => activePage === page;
+---
+
+<aside
+    class="hidden md:flex w-64 bg-[#161616] border-r border-[#333] flex-col shrink-0 z-10 h-full"
+>
+    <div class="p-6 flex items-center gap-3 border-b border-[#333]">
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="text-white"
+            ><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path><path
+                d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"></path><path d="M12 2v2"
+            ></path><path d="M12 22v-2"></path><path d="m17 20.66-1-1.73"
+            ></path><path d="M11 10.27 7 3.34"></path><path d="m20.66 17-1.73-1"
+            ></path><path d="m3.34 7 1.73 1"></path><path d="M14 12h8"
+            ></path><path d="M2 12h2"></path><path d="m20.66 7-1.73 1"
+            ></path><path d="m3.34 17 1.73-1"></path><path d="m17 3.34-1 1.73"
+            ></path><path d="m11 13.73-4 6.93"></path></svg
+        >
+        <h2 class="font-black text-white tracking-tight">Panel de Soporte</h2>
+    </div>
+
+    <nav class="flex-1 p-4 flex flex-col gap-2 overflow-y-auto">
+        <a
+            href="/admin/dashboard"
+            class={`flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-colors ${isActive("dashboard") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("dashboard") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class={isActive("dashboard") ? "text-brand-primary" : ""}
+                ><rect width="18" height="18" x="3" y="3" rx="2" ry="2"
+                ></rect><rect width="7" height="7" x="14" y="14" rx="1"
+                ></rect><rect width="7" height="7" x="3" y="14" rx="1"
+                ></rect><rect width="7" height="7" x="14" y="3" rx="1"
+                ></rect><rect width="7" height="7" x="3" y="3" rx="1"
+                ></rect></svg
+            >
+            Resumen
+        </a>
+
+        <a
+            href="/admin/cola"
+            class={`flex items-center justify-between px-4 py-3 rounded-lg transition-colors font-bold ${isActive("cola") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("cola") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <div class="flex items-center gap-3">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class={isActive("cola") ? "text-brand-primary" : ""}
+                    ><path
+                        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                    ></path></svg
+                >
+                Cola de Tickets
+            </div>
+            <span
+                class="bg-[#333] text-white text-[10px] px-2 py-0.5 rounded-full font-black"
+                >12</span
+            >
+        </a>
+
+        <a
+            href="/admin/chats"
+            class={`flex items-center justify-between px-4 py-3 rounded-lg transition-colors font-bold ${isActive("chats") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("chats") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <div class="flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={isActive("chats") ? "text-brand-primary" : ""}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                Chats en Vivo
+            </div>
+            <span id="sidebar-chat-badge" class="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black hidden">!</span>
+        </a>
+
+        <a
+            href="/admin/sla"
+            class={`flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-colors ${isActive("sla") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("sla") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class={isActive("sla") ? "text-brand-primary" : ""}
+                ><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                ></path><path d="m9 12 2 2 4-4"></path></svg
+            >
+            Gestor de SLA
+        </a>
+
+        <a
+            href="/admin/masivas"
+            class={`flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-colors ${isActive("masivas") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("masivas") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class={isActive("masivas") ? "text-brand-primary" : ""}
+                ><path d="M2 17h20"></path><path d="M2 12h20"></path><path d="M2 7h20"></path><path d="M5 5v14"></path><path d="M19 5v14"></path></svg
+            >
+            Incidentes Masivos
+        </a>
+
+        <a
+            href="/admin/kb"
+            class={`flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-colors ${isActive("kb") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("kb") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class={isActive("kb") ? "text-brand-primary" : ""}
+                ><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path
+                    d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg
+            >
+            Base de Conocimientos
+        </a>
+
+        <a
+            href="/admin/aplicaciones"
+            class={`flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-colors ${isActive("aplicaciones") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("aplicaciones") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class={isActive("aplicaciones") ? "text-brand-primary" : ""}
+            >
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                <line x1="6" y1="6" x2="6.01" y2="6" />
+                <line x1="6" y1="18" x2="6.01" y2="18" />
+            </svg>
+            Aplicaciones
+        </a>
+    </nav>
+
+    <div class="p-4 border-t border-[#333]">
+        <a
+            href="/admin/configuracion"
+            class={`flex items-center gap-3 px-4 py-3 rounded-lg font-bold transition-colors ${isActive("configuracion") ? "bg-gradient-to-r from-brand-primary/20 to-[#B366FF]/10 text-white border border-brand-primary/30 relative overflow-hidden" : "text-[#AAA] hover:bg-[#222] hover:text-white"}`}
+        >
+            {
+                isActive("configuracion") && (
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-brand-primary" />
+                )
+            }
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class={isActive("configuracion") ? "text-brand-primary" : ""}
+                ><circle cx="12" cy="12" r="3"></circle><path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                ></path></svg
+            >
+            Configuración
+        </a>
+    </div>
+</aside>
+
+<script>
+    function updateSidebarChatBadge() {
+        const badge = document.getElementById('sidebar-chat-badge');
+        if (!badge) return;
+        
+        try {
+            const stored = localStorage.getItem('simplificalo_livechat_sessions');
+            if (!stored) return;
+            const sessions = JSON.parse(stored);
+            const hasUnread = Object.values(sessions).some((s: any) => s.unreadByAgent);
+            
+            if (hasUnread) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        } catch(e) {}
+    }
+
+    // Run on load
+    updateSidebarChatBadge();
+
+    // Listen for cross-tab updates
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'simplificalo_livechat_sessions') {
+            updateSidebarChatBadge();
+        }
+    });
+</script>

@@ -1,0 +1,4 @@
+[build]
+  base = "grateful-gamma"
+  command = "npm run build"
+  publish = "dist"

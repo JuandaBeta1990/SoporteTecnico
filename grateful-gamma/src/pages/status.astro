@@ -1,0 +1,439 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Estado de los Servicios">
+    <div class="p-8 w-full max-w-5xl mx-auto flex-1 flex flex-col">
+
+        <!-- Cabecera -->
+        <header class="mb-10 text-center">
+            <div class="flex items-center justify-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-primary to-brand-dark flex items-center justify-center text-white font-black text-lg shadow-lg">S</div>
+                <h1 class="text-3xl font-black text-white tracking-tight">
+                    Estado de los Servicios
+                </h1>
+            </div>
+            <p class="text-[#888] text-base">Monitoreo en tiempo real del uptime y rendimiento de nuestras aplicaciones.</p>
+        </header>
+
+        <!-- Banner de estado global -->
+        <div id="global-status-banner" class="mb-8 rounded-xl p-5 flex items-center gap-4 border shadow-lg transition-all">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- Uptime label -->
+        <div class="flex items-center justify-between mb-4">
+            <p class="text-[#666] text-xs font-bold uppercase tracking-wider">Uptime de los últimos 90 días</p>
+            <button id="btn-view-incidents" class="text-brand-primary text-xs font-bold hover:text-white transition-colors flex items-center gap-1.5 uppercase tracking-wider">
+                Ver historial de incidentes
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        <!-- Aplicaciones Status Cards -->
+        <div id="status-cards" class="flex flex-col gap-4 mb-12">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- HISTORIAL DE INCIDENTES                           -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <section id="incidents-section" class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-black text-white">Historial de Incidentes</h2>
+                    <p class="text-[#666] text-xs font-bold uppercase tracking-wider mt-0.5">Últimos 30 días</p>
+                </div>
+            </div>
+
+            <div id="incidents-timeline" class="space-y-4">
+                <!-- Rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Leyenda -->
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-6 mb-8">
+            <h3 class="text-white font-black text-sm mb-4 uppercase tracking-wider">Leyenda de Estados</h3>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-xs">
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 rounded-sm bg-green-500 shrink-0"></div>
+                    <span class="text-[#AAA] font-bold">Operativo</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 rounded-sm bg-yellow-500 shrink-0"></div>
+                    <span class="text-[#AAA] font-bold">Degradación Menor</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 rounded-sm bg-orange-500 shrink-0"></div>
+                    <span class="text-[#AAA] font-bold">Degradación Parcial</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 rounded-sm bg-red-500 shrink-0"></div>
+                    <span class="text-[#AAA] font-bold">Interrupción Mayor</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-4 h-4 rounded-sm bg-[#333] shrink-0"></div>
+                    <span class="text-[#AAA] font-bold">Sin datos</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<style is:global>
+    .uptime-bar {
+        display: flex;
+        gap: 1.5px;
+        align-items: flex-end;
+        height: 34px;
+        width: 100%;
+    }
+    .uptime-bar .day-bar {
+        flex: 1;
+        border-radius: 2px;
+        min-width: 2px;
+        transition: all 0.15s ease;
+        cursor: pointer;
+        position: relative;
+    }
+    .uptime-bar .day-bar:hover {
+        opacity: 0.8;
+        transform: scaleY(1.15);
+        transform-origin: bottom;
+    }
+    .day-tooltip {
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1A1A1A;
+        border: 1px solid #444;
+        border-radius: 8px;
+        padding: 8px 12px;
+        white-space: nowrap;
+        z-index: 99;
+        pointer-events: none;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .day-bar:hover .day-tooltip {
+        display: block;
+    }
+</style>
+
+<script is:inline>
+(function() {
+    var STORAGE_KEY = 'simplificalo_applications';
+    var INCIDENTS_KEY = 'simplificalo_incidents';
+
+    // ── Helpers ──
+    function getApps() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+        catch(e) { return []; }
+    }
+
+    // Seeded random for consistent data across page loads
+    function seededRandom(seed) {
+        var x = Math.sin(seed) * 10000;
+        return x - Math.floor(x);
+    }
+
+    function hashString(str) {
+        var hash = 0;
+        for (var i = 0; i < str.length; i++) {
+            var char = str.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash;
+        }
+        return Math.abs(hash);
+    }
+
+    // Generate 90 days of uptime data for an app
+    function generateUptimeData(appId) {
+        var baseHash = hashString(appId);
+        var data = [];
+        var today = new Date();
+
+        for (var i = 89; i >= 0; i--) {
+            var date = new Date(today);
+            date.setDate(date.getDate() - i);
+            var dayHash = baseHash + i * 7 + date.getDate();
+            var rand = seededRandom(dayHash);
+
+            var uptime;
+            var status;
+
+            if (rand > 0.92) {
+                // Major outage (~8%)
+                uptime = 85 + seededRandom(dayHash + 1) * 10;
+                status = 'outage';
+            } else if (rand > 0.85) {
+                // Degraded (~7%)
+                uptime = 95 + seededRandom(dayHash + 2) * 3;
+                status = 'degraded';
+            } else if (rand > 0.78) {
+                // Minor issues (~7%)
+                uptime = 98 + seededRandom(dayHash + 3) * 1.5;
+                status = 'minor';
+            } else {
+                // Operational (~78%)
+                uptime = 99.5 + seededRandom(dayHash + 4) * 0.5;
+                status = 'operational';
+            }
+
+            data.push({
+                date: date,
+                uptime: Math.min(uptime, 100),
+                status: status
+            });
+        }
+        return data;
+    }
+
+    function getStatusColor(status) {
+        switch(status) {
+            case 'operational': return '#22c55e';
+            case 'minor': return '#eab308';
+            case 'degraded': return '#f97316';
+            case 'outage': return '#ef4444';
+            default: return '#333333';
+        }
+    }
+
+    function getStatusLabel(status) {
+        switch(status) {
+            case 'operational': return 'Operativo';
+            case 'minor': return 'Degradación Menor';
+            case 'degraded': return 'Degradación Parcial';
+            case 'outage': return 'Interrupción Mayor';
+            default: return 'Sin datos';
+        }
+    }
+
+    function formatDate(date) {
+        var months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+        return date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
+    }
+
+    // Calculate average uptime
+    function calcAvgUptime(data) {
+        var sum = 0;
+        for (var i = 0; i < data.length; i++) { sum += data[i].uptime; }
+        return (sum / data.length).toFixed(2);
+    }
+
+    // Get current status (last day)
+    function getCurrentStatus(data) {
+        return data[data.length - 1].status;
+    }
+
+    // ── Generate incidents ──
+    function generateIncidents(apps) {
+        var incidents = [];
+        var today = new Date();
+        var incidentTypes = [
+            { title: 'Latencia elevada en el servicio', severity: 'minor', desc: 'Se detectó un incremento en los tiempos de respuesta. El equipo de infraestructura está investigando.' },
+            { title: 'Interrupción parcial del servicio', severity: 'degraded', desc: 'Algunos usuarios experimentaron errores intermitentes al acceder al sistema. Se aplicó un hotfix.' },
+            { title: 'Caída completa del servicio', severity: 'outage', desc: 'El servicio experimentó una caída total debido a un fallo en el balanceador de carga. Se restauró el servicio en 45 minutos.' },
+            { title: 'Error en procesamiento de datos', severity: 'minor', desc: 'Se identificó un error en el pipeline de procesamiento que afectó reportes. Corregido sin pérdida de datos.' },
+            { title: 'Mantenimiento no programado', severity: 'degraded', desc: 'Se realizó un mantenimiento de emergencia para actualizar certificados SSL. Duración: 20 minutos.' },
+            { title: 'Fallo en autenticación', severity: 'outage', desc: 'El módulo de autenticación presentó fallas que impidieron el acceso. Se realizó un rollback exitoso.' },
+            { title: 'Degradación en API de integraciones', severity: 'minor', desc: 'Las llamadas a la API de integraciones presentaron timeouts esporádicos. Se escaló capacidad del servidor.' },
+            { title: 'Problemas con notificaciones', severity: 'minor', desc: 'El sistema de notificaciones por correo presentó retrasos de hasta 15 minutos. Normalizado.' }
+        ];
+
+        for (var i = 0; i < apps.length; i++) {
+            var app = apps[i];
+            var appHash = hashString(app.id);
+
+            // Generate 2-5 incidents per app in the last 30 days
+            var numIncidents = 2 + Math.floor(seededRandom(appHash) * 4);
+            for (var j = 0; j < numIncidents; j++) {
+                var daysAgo = Math.floor(seededRandom(appHash + j * 13) * 30);
+                var date = new Date(today);
+                date.setDate(date.getDate() - daysAgo);
+                var typeIdx = Math.floor(seededRandom(appHash + j * 7) * incidentTypes.length);
+                var incident = incidentTypes[typeIdx];
+
+                var duration = Math.floor(5 + seededRandom(appHash + j * 19) * 120);
+                var resolved = seededRandom(appHash + j * 31) > 0.1;
+
+                incidents.push({
+                    app: app.name,
+                    appColor: app.color || '#9600e1',
+                    date: date,
+                    daysAgo: daysAgo,
+                    title: incident.title,
+                    severity: incident.severity,
+                    description: incident.desc,
+                    duration: duration + ' min',
+                    resolved: resolved
+                });
+            }
+        }
+
+        // Sort by date descending (most recent first)
+        incidents.sort(function(a, b) { return a.daysAgo - b.daysAgo; });
+        return incidents;
+    }
+
+    // ── Render ──
+    function render() {
+        var apps = getApps();
+        var activeApps = apps.filter(function(a) { return a.status === 'activo'; });
+        var container = document.getElementById('status-cards');
+        var banner = document.getElementById('global-status-banner');
+
+        if (activeApps.length === 0) {
+            container.innerHTML = '<div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-12 text-center"><p class="text-[#666] font-bold">No hay aplicaciones activas registradas.</p></div>';
+            banner.className = 'mb-8 rounded-xl p-5 flex items-center gap-4 border shadow-lg bg-[#1A1A1A] border-[#333]';
+            banner.innerHTML = '<div class="w-10 h-10 rounded-full bg-[#333] flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><p class="text-white font-black text-lg">Sin aplicaciones</p><p class="text-[#888] text-sm">Agrega aplicaciones desde el panel de administración.</p></div>';
+            return;
+        }
+
+        // Determine global status
+        var allOperational = true;
+        var hasOutage = false;
+        var appCards = [];
+
+        for (var i = 0; i < activeApps.length; i++) {
+            var app = activeApps[i];
+            var uptimeData = generateUptimeData(app.id);
+            var currentStatus = getCurrentStatus(uptimeData);
+            var avgUptime = calcAvgUptime(uptimeData);
+
+            if (currentStatus !== 'operational') allOperational = false;
+            if (currentStatus === 'outage') hasOutage = true;
+
+            appCards.push({ app: app, data: uptimeData, status: currentStatus, uptime: avgUptime });
+        }
+
+        // Global banner
+        if (allOperational) {
+            banner.className = 'mb-8 rounded-xl p-5 flex items-center gap-4 border shadow-lg bg-green-500/5 border-green-500/30';
+            banner.innerHTML = '<div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><p class="text-green-400 font-black text-lg">Todos los Sistemas Operativos</p><p class="text-[#888] text-sm">Todas las aplicaciones funcionan con normalidad. Última verificación: ' + new Date().toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'}) + '</p></div>';
+        } else if (hasOutage) {
+            banner.className = 'mb-8 rounded-xl p-5 flex items-center gap-4 border shadow-lg bg-red-500/5 border-red-500/30 shadow-[0_0_30px_rgba(239,68,68,0.1)]';
+            banner.innerHTML = '<div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center shrink-0 animate-pulse"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><p class="text-red-400 font-black text-lg">Interrupción Detectada</p><p class="text-[#888] text-sm">Uno o más servicios están experimentando problemas. Nuestro equipo está trabajando en la resolución.</p></div>';
+        } else {
+            banner.className = 'mb-8 rounded-xl p-5 flex items-center gap-4 border shadow-lg bg-yellow-500/5 border-yellow-500/30';
+            banner.innerHTML = '<div class="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><p class="text-yellow-400 font-black text-lg">Rendimiento Degradado</p><p class="text-[#888] text-sm">Algunos servicios presentan degradación. Estamos monitoreando la situación.</p></div>';
+        }
+
+        // Render cards
+        var cardsHtml = '';
+        for (var c = 0; c < appCards.length; c++) {
+            var card = appCards[c];
+            var statusColor = getStatusColor(card.status);
+            var statusLabel = getStatusLabel(card.status);
+
+            // Build uptime bars
+            var barsHtml = '';
+            for (var d = 0; d < card.data.length; d++) {
+                var day = card.data[d];
+                var barColor = getStatusColor(day.status);
+                var barHeight = day.status === 'operational' ? '100%' : (day.status === 'minor' ? '85%' : (day.status === 'degraded' ? '70%' : '55%'));
+                var tooltipHtml = '<div class="day-tooltip"><p class="text-white font-black text-xs mb-0.5">' + formatDate(day.date) + '</p><p class="text-[#AAA] text-[10px]">Uptime: <span class="text-white font-bold">' + day.uptime.toFixed(2) + '%</span></p><p class="text-[10px] font-bold" style="color:' + barColor + '">' + getStatusLabel(day.status) + '</p></div>';
+                barsHtml += '<div class="day-bar" style="height:' + barHeight + ';background-color:' + barColor + ';" data-date="' + formatDate(day.date) + '">' + tooltipHtml + '</div>';
+            }
+
+            var statusBadgeColor = card.status === 'operational' ? 'text-green-400'
+                : card.status === 'minor' ? 'text-yellow-400'
+                : card.status === 'degraded' ? 'text-orange-400'
+                : 'text-red-400';
+
+            cardsHtml += '<div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-6 hover:border-[#444] transition-colors shadow-sm">'
+                + '<div class="flex items-center justify-between mb-4">'
+                + '  <div class="flex items-center gap-3">'
+                + '    <div class="w-3 h-3 rounded-full" style="background-color:' + (card.app.color || '#9600e1') + ';box-shadow:0 0 8px ' + (card.app.color || '#9600e1') + '60;"></div>'
+                + '    <h3 class="text-white font-black text-base">' + card.app.name + '</h3>'
+                + '  </div>'
+                + '  <span class="' + statusBadgeColor + ' font-bold text-sm">' + statusLabel + '</span>'
+                + '</div>'
+                + '<div class="uptime-bar mb-3">' + barsHtml + '</div>'
+                + '<div class="flex items-center justify-between text-[11px] text-[#666] font-bold">'
+                + '  <span>90 días atrás</span>'
+                + '  <span class="text-[#888]">' + card.uptime + ' % uptime</span>'
+                + '  <span>Hoy</span>'
+                + '</div>'
+                + '</div>';
+        }
+        container.innerHTML = cardsHtml;
+
+        // Render incidents
+        renderIncidents(activeApps);
+    }
+
+    function renderIncidents(apps) {
+        var incidents = generateIncidents(apps);
+        var timeline = document.getElementById('incidents-timeline');
+
+        if (incidents.length === 0) {
+            timeline.innerHTML = '<div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-8 text-center"><p class="text-[#666] font-bold">No hay incidentes registrados en los últimos 30 días.</p></div>';
+            return;
+        }
+
+        // Group by date
+        var grouped = {};
+        for (var i = 0; i < incidents.length; i++) {
+            var dateKey = formatDate(incidents[i].date);
+            if (!grouped[dateKey]) grouped[dateKey] = [];
+            grouped[dateKey].push(incidents[i]);
+        }
+
+        var html = '';
+        var dateKeys = Object.keys(grouped);
+
+        for (var k = 0; k < dateKeys.length; k++) {
+            var dateLabel = dateKeys[k];
+            var dayIncidents = grouped[dateLabel];
+            var isToday = dayIncidents[0].daysAgo === 0;
+            var dateDisplay = isToday ? 'Hoy — ' + dateLabel : dateLabel;
+
+            html += '<div class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden">'
+                + '<div class="px-6 py-3 bg-[#161616] border-b border-[#333] flex items-center justify-between">'
+                + '  <h3 class="text-white font-black text-sm">' + dateDisplay + '</h3>'
+                + '  <span class="text-[#555] text-[10px] font-bold uppercase tracking-wider">' + dayIncidents.length + ' incidente' + (dayIncidents.length > 1 ? 's' : '') + '</span>'
+                + '</div>';
+
+            for (var j = 0; j < dayIncidents.length; j++) {
+                var inc = dayIncidents[j];
+                var sevColor = inc.severity === 'outage' ? '#ef4444' : inc.severity === 'degraded' ? '#f97316' : '#eab308';
+                var sevBg = inc.severity === 'outage' ? 'bg-red-500/10 border-red-500/20' : inc.severity === 'degraded' ? 'bg-orange-500/10 border-orange-500/20' : 'bg-yellow-500/10 border-yellow-500/20';
+                var sevLabel = inc.severity === 'outage' ? 'CRÍTICO' : inc.severity === 'degraded' ? 'PARCIAL' : 'MENOR';
+
+                html += '<div class="px-6 py-4 ' + (j < dayIncidents.length - 1 ? 'border-b border-[#2a2a2a]' : '') + '">'
+                    + '<div class="flex items-start gap-4">'
+                    + '  <div class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background-color:' + sevColor + ';"></div>'
+                    + '  <div class="flex-1">'
+                    + '    <div class="flex items-center gap-2 mb-1 flex-wrap">'
+                    + '      <span class="text-white font-bold text-sm">' + inc.title + '</span>'
+                    + '      <span class="' + sevBg + ' border px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider" style="color:' + sevColor + '">' + sevLabel + '</span>'
+                    + '    </div>'
+                    + '    <p class="text-[#888] text-xs leading-relaxed mb-2">' + inc.description + '</p>'
+                    + '    <div class="flex items-center gap-4 text-[10px] text-[#666] font-bold">'
+                    + '      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:' + inc.appColor + '"></span>' + inc.app + '</span>'
+                    + '      <span>Duración: ' + inc.duration + '</span>'
+                    + '      <span class="' + (inc.resolved ? 'text-green-500' : 'text-yellow-500') + '">' + (inc.resolved ? '✓ Resuelto' : '⏳ En progreso') + '</span>'
+                    + '    </div>'
+                    + '  </div>'
+                    + '</div>'
+                    + '</div>';
+            }
+
+            html += '</div>';
+        }
+
+        timeline.innerHTML = html;
+    }
+
+    // Scroll to incidents
+    document.getElementById('btn-view-incidents').addEventListener('click', function() {
+        document.getElementById('incidents-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Init
+    render();
+
+})();
+</script>

@@ -1,0 +1,70 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminSidebar from "../../components/AdminSidebar.astro";
+---
+
+<Layout title="Dashboard Agente - Configuración">
+    <div class="flex flex-1 h-[calc(100vh-60px)] overflow-hidden bg-[#121212] font-sans">
+        <AdminSidebar activePage="configuracion" />
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden relative p-8">
+            <header class="mb-8 border-b border-[#333] pb-6">
+                <h1 class="text-3xl font-black text-white mb-2">Configuración</h1>
+                <p class="text-[#AAA] font-medium">Ajustes de cuenta, notificaciones y preferencias del agente.</p>
+            </header>
+
+            <div class="max-w-3xl flex flex-col gap-8">
+                <!-- Perfil -->
+                <section>
+                    <h2 class="text-lg font-black text-white mb-4">Perfil del Agente</h2>
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-6 flex items-start gap-6">
+                        <div class="w-16 h-16 rounded-full bg-brand-primary/20 border border-brand-primary/50 flex items-center justify-center text-brand-primary font-black text-2xl shrink-0">
+                            A
+                        </div>
+                        <div class="flex-1">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-1">Nombre Completo</label>
+                                    <input type="text" value="Agente Soporte" class="w-full bg-[#121212] border border-[#444] p-2.5 rounded text-white text-sm outline-none focus:border-brand-primary" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-1">Correo Electrónico</label>
+                                    <input type="email" value="agente@simplificalo.ai" class="w-full bg-[#121212] border border-[#444] p-2.5 rounded text-white text-sm outline-none focus:border-brand-primary" />
+                                </div>
+                            </div>
+                            <button class="mt-4 bg-[#222] border border-[#444] text-white px-4 py-2 rounded text-xs font-bold hover:bg-[#333] transition-colors">Actualizar Perfil</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Preferencias -->
+                <section>
+                    <h2 class="text-lg font-black text-white mb-4">Preferencias de Interfaz</h2>
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white font-bold text-sm">Alertas Sonoras (SLA)</p>
+                                <p class="text-xs text-[#888]">Reproducir un sonido cuando un ticket está a 15 min de vencer.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-[#333] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-primary"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-[#333] pt-4">
+                            <div>
+                                <p class="text-white font-bold text-sm">Modo de Visualización Compacta</p>
+                                <p class="text-xs text-[#888]">Reduce los márgenes en la cola de tickets para ver más registros.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer">
+                                <div class="w-11 h-6 bg-[#333] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-primary"></div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</Layout>

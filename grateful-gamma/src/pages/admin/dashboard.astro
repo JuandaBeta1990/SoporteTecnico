@@ -1,0 +1,402 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminSidebar from "../../components/AdminSidebar.astro";
+---
+
+<Layout title="Dashboard Agente - Resumen">
+    <!-- Contenedor Principal (Sobreescribe el diseño estándar si es necesario) -->
+    <div class="flex flex-1 h-[calc(100vh-60px)] overflow-hidden bg-[#121212] font-sans">
+        
+        <!-- Sidebar Izquierdo -->
+        <AdminSidebar activePage="dashboard" />
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden relative">
+            
+            <!-- Contenido Scrollable -->
+            <div class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+                
+                <!-- Cabecera -->
+                <header class="mb-8">
+                    <h1 class="text-3xl font-black text-white mb-2">Resumen del Panel</h1>
+                    <p class="text-[#AAA] font-medium">Vista general de tickets, actividad y escalamientos (TEC-SOP-POP-009)</p>
+                </header>
+
+                <!-- KPI Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                    
+                    <!-- Card 1 -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 flex flex-col justify-between h-32 hover:border-[#444] transition-colors relative overflow-hidden shadow-sm">
+                        <div class="absolute inset-0 bg-blue-500/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            </div>
+                            <span class="text-4xl font-black text-white font-mono tracking-tight" id="kpi-open">0</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#888]">Tickets Abiertos</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 flex flex-col justify-between h-32 hover:border-[#444] transition-colors relative overflow-hidden shadow-sm">
+                        <div class="absolute inset-0 bg-yellow-500/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
+                            <span class="text-4xl font-black text-white font-mono tracking-tight" id="kpi-pending">0</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#888]">Tickets Pendientes</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 flex flex-col justify-between h-32 hover:border-[#444] transition-colors relative overflow-hidden shadow-sm">
+                        <div class="absolute inset-0 bg-green-500/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </div>
+                            <span class="text-4xl font-black text-white font-mono tracking-tight" id="kpi-resolved">0</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#888]">Tickets Resueltos</p>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 flex flex-col justify-between h-32 hover:border-red-900 transition-colors relative overflow-hidden shadow-[0_0_15px_rgba(239,68,68,0.1)]">
+                        <div class="absolute inset-0 bg-red-500/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                            </div>
+                            <span class="text-4xl font-black text-white font-mono tracking-tight" id="kpi-critical">0</span>
+                        </div>
+                        <p class="text-sm font-bold text-[#888]">Prioridad Crítica</p>
+                    </div>
+                </div>
+
+                <!-- ──────────────────────────────────────────────────── -->
+                <!-- CHARTS & ANALYTICS                                   -->
+                <!-- ──────────────────────────────────────────────────── -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+                    <!-- Tendencia de Tickets (Line Chart) -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-6 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h3 class="text-white font-black text-lg">Tendencia de Escalamientos</h3>
+                                <p class="text-[#666] text-xs font-bold uppercase tracking-wider">Últimos 7 días (N1 → N2)</p>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Distribución de Tickets (Doughnut Chart) -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-6 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h3 class="text-white font-black text-lg">Distribución de Tickets</h3>
+                                <p class="text-[#666] text-xs font-bold uppercase tracking-wider">Estado actual por prioridad</p>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full flex items-center justify-center">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Tickets por App (Bar Chart) -->
+                    <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-6 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h3 class="text-white font-black text-lg">Tickets por Aplicación</h3>
+                                <p class="text-[#666] text-xs font-bold uppercase tracking-wider">Volumen por producto</p>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full flex items-center justify-center">
+                            <canvas id="appChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ──────────────────────────────────────────────────── -->
+                <!-- KPIs DE ESCALAMIENTO — TEC-SOP-FOR-022 v1.0         -->
+                <!-- ──────────────────────────────────────────────────── -->
+                <section class="mb-10">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 class="text-xl font-black text-white">Indicadores de Escalamiento</h2>
+                            <p class="text-[#666] text-xs mt-0.5 font-bold uppercase tracking-wider">TEC-SOP-FOR-022 v1.0 · Mayo 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+                        <!-- KPI 01 -->
+                        <div class="bg-[#1A1A1A] border border-green-500/30 rounded-xl p-5 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-green-500/5 pointer-events-none"></div>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-[#666] mb-1">KPI 01: N1 → N2</p>
+                            <div class="flex items-end justify-between mb-2 mt-3">
+                                <span class="text-3xl font-black text-white font-mono tracking-tight">22%</span>
+                                <span class="text-xs text-green-400 font-bold bg-green-500/10 px-2 py-0.5 rounded">✓ &lt;30%</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 02 -->
+                        <div class="bg-[#1A1A1A] border border-green-500/30 rounded-xl p-5 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-green-500/5 pointer-events-none"></div>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-[#666] mb-1">KPI 02: N2 → N3</p>
+                            <div class="flex items-end justify-between mb-2 mt-3">
+                                <span class="text-3xl font-black text-white font-mono tracking-tight">8%</span>
+                                <span class="text-xs text-green-400 font-bold bg-green-500/10 px-2 py-0.5 rounded">✓ &lt;10%</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 03 -->
+                        <div class="bg-[#1A1A1A] border border-yellow-500/40 rounded-xl p-5 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-yellow-500/5 pointer-events-none"></div>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-[#666] mb-1">KPI 03: Tiempo Prom.</p>
+                            <div class="flex items-end justify-between mb-2 mt-3">
+                                <span class="text-3xl font-black text-yellow-400 font-mono tracking-tight">28m</span>
+                                <span class="text-xs text-yellow-400 font-bold bg-yellow-500/10 px-2 py-0.5 rounded">! &lt;30m</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 04 -->
+                        <div class="bg-[#1A1A1A] border border-red-500/40 rounded-xl p-5 relative overflow-hidden shadow-[0_0_20px_rgba(239,68,68,0.06)]">
+                            <div class="absolute inset-0 bg-red-500/5 pointer-events-none"></div>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-[#666] mb-1">KPI 04: P1 → N3</p>
+                            <div class="flex items-end justify-between mb-2 mt-3">
+                                <span class="text-3xl font-black text-red-400 animate-pulse font-mono tracking-tight" id="kpi-escalation-ratio">1</span>
+                                <span class="text-xs text-red-400 font-bold bg-red-500/10 px-2 py-0.5 rounded">✗ Meta: 0</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Cargar Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        import { supabase, API_URL } from "../../lib/supabase";
+
+        declare var Chart: any;
+
+        (async function() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = "/login";
+                return;
+            }
+
+            const headers = {
+                "Authorization": `Bearer ${session.access_token}`,
+                "Content-Type": "application/json"
+            };
+
+            let stats: any = null;
+
+            try {
+                const response = await fetch(`${API_URL}/api/admin/dashboard-stats`, { headers });
+                if (response.ok) {
+                    stats = await response.json();
+                } else {
+                    console.error("Failed to load dashboard statistics");
+                }
+            } catch (err) {
+                console.error("Error loading dashboard stats:", err);
+            }
+
+            if (!stats) return;
+
+            // 1. Update KPIs
+            const kpis = stats.kpis;
+            const openEl = document.getElementById('kpi-open');
+            const pendingEl = document.getElementById('kpi-pending');
+            const resolvedEl = document.getElementById('kpi-resolved');
+            const criticalEl = document.getElementById('kpi-critical');
+
+            if (openEl) openEl.textContent = String(kpis.open);
+            if (pendingEl) pendingEl.textContent = String(kpis.pending);
+            if (resolvedEl) resolvedEl.textContent = String(kpis.resolved);
+            if (criticalEl) criticalEl.textContent = String(kpis.critical);
+
+            // Chart.js Configuration
+            Chart.defaults.color = '#888';
+            Chart.defaults.font.family = 'Inter, Arial, sans-serif';
+
+            // 2. Gráfico 1: Tendencia de Tickets (Line Chart)
+            const ctxTrend = (document.getElementById('trendChart') as HTMLCanvasElement).getContext('2d');
+            if (ctxTrend) {
+                const trendLabels = Object.keys(stats.trend).map(d => {
+                    const parts = d.split('-');
+                    return parts.length > 2 ? `${parts[2]}/${parts[1]}` : d; // DD/MM format
+                });
+                const trendData = Object.values(stats.trend);
+
+                const gradientBlue = ctxTrend.createLinearGradient(0, 0, 0, 400);
+                gradientBlue.addColorStop(0, 'rgba(150, 0, 225, 0.5)'); // brand-primary
+                gradientBlue.addColorStop(1, 'rgba(150, 0, 225, 0.0)');
+
+                new Chart(ctxTrend, {
+                    type: 'line',
+                    data: {
+                        labels: trendLabels,
+                        datasets: [{
+                            label: 'Tickets Creados',
+                            data: trendData,
+                            borderColor: '#9600e1',
+                            backgroundColor: gradientBlue,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#121212',
+                            pointBorderColor: '#9600e1',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1A1A1A',
+                                titleColor: '#FFF',
+                                bodyColor: '#AAA',
+                                borderColor: '#333',
+                                borderWidth: 1,
+                                padding: 10,
+                                displayColors: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#222', drawBorder: false },
+                                ticks: { stepSize: 1 }
+                            },
+                            x: {
+                                grid: { display: false, drawBorder: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. Gráfico 2: Distribución de Tickets (Doughnut Chart)
+            const ctxDist = (document.getElementById('distributionChart') as HTMLCanvasElement).getContext('2d');
+            if (ctxDist) {
+                const distLabels = Object.keys(stats.priorityDistribution);
+                const distData = Object.values(stats.priorityDistribution);
+
+                new Chart(ctxDist, {
+                    type: 'doughnut',
+                    data: {
+                        labels: distLabels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+                        datasets: [{
+                            data: distData,
+                            backgroundColor: [
+                                '#ef4444', // red-500
+                                '#f97316', // orange-500
+                                '#eab308', // yellow-500
+                                '#3b82f6'  // blue-500
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '75%',
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#AAA',
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    font: { size: 12, weight: 'bold' }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#1A1A1A',
+                                titleColor: '#FFF',
+                                bodyColor: '#AAA',
+                                borderColor: '#333',
+                                borderWidth: 1,
+                                padding: 10
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 4. Gráfico 3: Tickets por Aplicación (Bar Chart)
+            const ctxApp = (document.getElementById('appChart') as HTMLCanvasElement).getContext('2d');
+            if (ctxApp) {
+                const appLabels = Object.keys(stats.appDistribution);
+                const appData = Object.values(stats.appDistribution);
+
+                const defaultColors = [
+                    'rgba(150, 0, 225, 0.8)',
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(168, 85, 247, 0.8)',
+                    'rgba(6, 182, 212, 0.8)',
+                    'rgba(34, 197, 94, 0.8)'
+                ];
+                const appColors = appLabels.map((_, i) => defaultColors[i % defaultColors.length]);
+
+                new Chart(ctxApp, {
+                    type: 'bar',
+                    data: {
+                        labels: appLabels,
+                        datasets: [{
+                            label: 'Tickets',
+                            data: appData,
+                            backgroundColor: appColors,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1A1A1A',
+                                titleColor: '#FFF',
+                                bodyColor: '#AAA',
+                                borderColor: '#333',
+                                borderWidth: 1,
+                                padding: 10
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#222', drawBorder: false },
+                                ticks: { stepSize: 1 }
+                            },
+                            x: {
+                                grid: { display: false, drawBorder: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+        })();
+    </script>
+
+
+</Layout>

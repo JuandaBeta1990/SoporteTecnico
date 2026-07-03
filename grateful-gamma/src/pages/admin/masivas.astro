@@ -1,0 +1,298 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminSidebar from "../../components/AdminSidebar.astro";
+---
+
+<Layout title="Gestor de Incidentes Masivos - Simplificalo.AI">
+    <style is:global>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1A1A1A;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #B366FF;
+        }
+    </style>
+    <div class="flex flex-1 h-[calc(100vh-60px)] overflow-hidden bg-[#121212] font-sans">
+        <AdminSidebar activePage="masivas" />
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden relative p-8">
+            <header class="mb-8 flex justify-between items-end">
+                <div>
+                    <h1 class="text-3xl font-black text-white mb-2">Gestor de Incidentes Masivos</h1>
+                    <p class="text-[#AAA] font-medium">Crea tickets padre para gestionar fallas masivas y vincula tickets individuales (hijos).</p>
+                </div>
+                <button id="btn-crear-masiva" class="bg-brand-primary hover:bg-[#8300C4] text-white px-6 py-2.5 rounded-lg font-black text-sm shadow-[0_0_20px_rgba(150,0,225,0.3)] transition-all flex items-center gap-2 active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    NUEVA INCIDENCIA GENERAL
+                </button>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-[#1A1A1A] border border-[#333] p-6 rounded-2xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-brand-primary/10 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-brand-primary"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <span class="text-xs font-black text-brand-primary bg-brand-primary/10 px-2 py-1 rounded">ACTIVOS</span>
+                    </div>
+                    <h3 class="text-[#888] text-xs font-black uppercase tracking-widest mb-1">Incidentes Padres</h3>
+                    <p class="text-3xl font-black text-white">3</p>
+                </div>
+                <div class="bg-[#1A1A1A] border border-[#333] p-6 rounded-2xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-blue-500/10 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <span class="text-xs font-black text-blue-400 bg-blue-500/10 px-2 py-1 rounded">VINCULADOS</span>
+                    </div>
+                    <h3 class="text-[#888] text-xs font-black uppercase tracking-widest mb-1">Total Tickets Hijos</h3>
+                    <p class="text-3xl font-black text-white">42</p>
+                </div>
+                <div class="bg-[#1A1A1A] border border-[#333] p-6 rounded-2xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-green-500/10 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <span class="text-xs font-black text-green-400 bg-green-500/10 px-2 py-1 rounded">EFICIENCIA</span>
+                    </div>
+                    <h3 class="text-[#888] text-xs font-black uppercase tracking-widest mb-1">Tiempo Ahorrado</h3>
+                    <p class="text-3xl font-black text-white">12.5h</p>
+                </div>
+            </div>
+
+            <!-- Tabla de Incidentes Masivos -->
+            <div class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden flex-1 flex flex-col">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-[#161616] text-[#888] font-bold text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="p-4 border-b border-[#333]">ID Padre</th>
+                                <th class="p-4 border-b border-[#333]">Asunto General</th>
+                                <th class="p-4 border-b border-[#333]">Estado</th>
+                                <th class="p-4 border-b border-[#333]">Tickets Hijos</th>
+                                <th class="p-4 border-b border-[#333]">Última Actualización</th>
+                                <th class="p-4 border-b border-[#333] text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#333] text-white">
+                            <!-- Incidencia 1 -->
+                            <tr class="hover:bg-[#222] transition-colors">
+                                <td class="p-4 font-bold text-brand-primary">#M-501</td>
+                                <td class="p-4">
+                                    <div class="font-bold">Caída Nodo Regional Norte</div>
+                                    <div class="text-[10px] text-[#666] uppercase font-black">
+                                        Infraestructura / Red <span class="mx-1">•</span> <span class="text-brand-primary">Detecta2</span>
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <span class="bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider">En Investigación</span>
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-black text-white text-base">28</span>
+                                        <span class="text-[#555] text-xs">tickets vinculados</span>
+                                    </div>
+                                </td>
+                                <td class="p-4 text-[#888] text-xs">Hoy, 10:45 AM</td>
+                                <td class="p-4 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button onclick="showToast('Abriendo gestor de tickets hijos para #M-501...')" class="px-3 py-1.5 bg-[#222] border border-[#444] hover:border-blue-400/50 rounded-lg text-blue-400 transition-colors flex items-center gap-2 text-xs font-bold" title="Gestionar Hijos">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m15 19 3-3"/><path d="m20 14 3-3"/><path d="M15 12 12 9l-2 3 3 2.5z"/><path d="m12 9 4-4a2.12 2.12 0 0 1 3 0 2.12 2.12 0 0 1 0 3l-4 4Z"/></svg>
+                                            Gestionar Hijos
+                                        </button>
+                                        <button onclick="showToast('Abriendo panel de actualización masiva...')" class="px-3 py-1.5 bg-[#222] border border-[#444] hover:border-green-400/50 rounded-lg text-green-400 transition-colors flex items-center gap-2 text-xs font-bold" title="Actualización Masiva">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="m16.5 3.5 5 5L7 22H2v-5L16.5 3.5z"/></svg>
+                                            Actualizar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Incidencia 2 -->
+                            <tr class="hover:bg-[#222] transition-colors">
+                                <td class="p-4 font-bold text-brand-primary">#M-502</td>
+                                <td class="p-4">
+                                    <div class="font-bold">Intermitencia API Pagos PSE</div>
+                                    <div class="text-[10px] text-[#666] uppercase font-black">
+                                        Servicio / Integración <span class="mx-1">•</span> <span class="text-brand-primary">Gestiona2</span>
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <span class="bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider">Mitigado</span>
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-black text-white text-base">14</span>
+                                        <span class="text-[#555] text-xs">tickets vinculados</span>
+                                    </div>
+                                </td>
+                                <td class="p-4 text-[#888] text-xs">Hoy, 02:15 PM</td>
+                                <td class="p-4 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button onclick="showToast('Abriendo gestor de tickets hijos para #M-502...')" class="px-3 py-1.5 bg-[#222] border border-[#444] hover:border-blue-400/50 rounded-lg text-blue-400 transition-colors flex items-center gap-2 text-xs font-bold" title="Gestionar Hijos">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m15 19 3-3"/><path d="m20 14 3-3"/><path d="M15 12 12 9l-2 3 3 2.5z"/><path d="m12 9 4-4a2.12 2.12 0 0 1 3 0 2.12 2.12 0 0 1 0 3l-4 4Z"/></svg>
+                                            Gestionar Hijos
+                                        </button>
+                                        <button onclick="showToast('Abriendo panel de actualización masiva...')" class="px-3 py-1.5 bg-[#222] border border-[#444] hover:border-green-400/50 rounded-lg text-green-400 transition-colors flex items-center gap-2 text-xs font-bold" title="Actualización Masiva">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="m16.5 3.5 5 5L7 22H2v-5L16.5 3.5z"/></svg>
+                                            Actualizar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- MODAL: CREAR INCIDENCIA GENERAL                   -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div id="modal-masiva" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#1A1A1A] border border-[#333] rounded-2xl w-full max-w-lg shadow-[0_0_60px_rgba(150,0,225,0.15)] flex flex-col">
+                <div class="p-6 border-b border-[#333] flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-white font-black text-lg">Nueva Incidencia General</h2>
+                        <p class="text-[#666] text-xs font-bold uppercase tracking-wider">CREAR TICKET PADRE PARA FALLA MASIVA</p>
+                    </div>
+                    <button id="close-modal" class="text-[#555] hover:text-white transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Título del Incidente</label>
+                        <input type="text" id="masiva-titulo" placeholder="Ej: Falla global en módulo de reportes" class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Categoría</label>
+                            <select class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors">
+                                <option>Infraestructura</option>
+                                <option>Software / Bug</option>
+                                <option>Integración Terceros</option>
+                                <option>Seguridad</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Severidad</label>
+                            <select class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors">
+                                <option>S1 - Crítica</option>
+                                <option>S2 - Alta</option>
+                                <option>S3 - Media</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Selección de Ticket Padre -->
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Ticket Padre (Referencia Principal)</label>
+                        <select id="masiva-padre" class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors">
+                            <option value="">Selecciona el ticket principal...</option>
+                            <option value="1028">#1028 - Error al generar reporte mensual</option>
+                            <option value="1029">#1029 - Falla de conexión base de datos</option>
+                            <option value="1030">#1030 - Lentitud en plataforma</option>
+                        </select>
+                    </div>
+
+                    <!-- Selección de Tickets Hijos -->
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Vincular Tickets Hijos (Multiselección)</label>
+                        <div class="bg-[#121212] border border-[#444] rounded-lg p-3 max-h-40 overflow-y-auto space-y-2 custom-scrollbar">
+                            <label class="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-1 rounded transition-colors">
+                                <input type="checkbox" class="w-4 h-4 rounded border-[#444] bg-[#1A1A1A] text-brand-primary focus:ring-brand-primary" value="1031" />
+                                <span class="text-xs text-[#AAA]">#1031 - Error login usuario A</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-1 rounded transition-colors">
+                                <input type="checkbox" class="w-4 h-4 rounded border-[#444] bg-[#1A1A1A] text-brand-primary focus:ring-brand-primary" value="1032" />
+                                <span class="text-xs text-[#AAA]">#1032 - No descarga PDF - Cliente B</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-1 rounded transition-colors">
+                                <input type="checkbox" class="w-4 h-4 rounded border-[#444] bg-[#1A1A1A] text-brand-primary focus:ring-brand-primary" value="1033" />
+                                <span class="text-xs text-[#AAA]">#1033 - Timeout en dashboard</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer hover:bg-white/5 p-1 rounded transition-colors">
+                                <input type="checkbox" class="w-4 h-4 rounded border-[#444] bg-[#1A1A1A] text-brand-primary focus:ring-brand-primary" value="1034" />
+                                <span class="text-xs text-[#AAA]">#1034 - Error visual en móviles</span>
+                            </label>
+                        </div>
+                        <p class="text-[10px] text-[#555] mt-2 italic">* Selecciona todos los tickets que reportan la misma falla.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Descripción Técnica</label>
+                        <textarea rows="3" class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors resize-none" placeholder="Describe los detalles de la falla masiva..."></textarea>
+                    </div>
+                </div>
+
+                <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3 rounded-b-2xl">
+                    <button id="cancel-modal" class="px-5 py-2.5 rounded-lg bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-sm transition-colors">Cancelar</button>
+                    <button id="confirm-modal" class="px-6 py-2.5 rounded-lg bg-brand-primary hover:bg-[#8300C4] text-white font-black text-sm shadow-[0_0_15px_rgba(150,0,225,0.4)] transition-all active:scale-95">CREAR INCIDENTE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast de notificación -->
+        <div id="toast" class="hidden fixed bottom-6 right-6 z-[100] bg-[#1A1A1A] border border-brand-primary/40 rounded-xl px-5 py-3.5 shadow-[0_0_30px_rgba(150,0,225,0.2)] items-center gap-3 text-sm font-bold text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span id="toast-msg">Acción completada con éxito</span>
+        </div>
+
+    </div>
+</Layout>
+
+<script is:inline>
+    const btnCrear = document.getElementById('btn-crear-masiva');
+    const modal = document.getElementById('modal-masiva');
+    const closeModal = document.getElementById('close-modal');
+    const cancelModal = document.getElementById('cancel-modal');
+    const confirmModal = document.getElementById('confirm-modal');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+
+    function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+        }, 3000);
+    }
+
+    btnCrear.addEventListener('click', () => modal.classList.remove('hidden'));
+    
+    const hideModal = () => modal.classList.add('hidden');
+    closeModal.addEventListener('click', hideModal);
+    cancelModal.addEventListener('click', hideModal);
+
+    confirmModal.addEventListener('click', () => {
+        const titulo = document.getElementById('masiva-titulo').value;
+        const padre = document.getElementById('masiva-padre').value;
+        const hijos = Array.from(modal.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+        if (!titulo) return alert('Por favor ingresa un título');
+        if (!padre) return alert('Por favor selecciona un ticket padre');
+        
+        showToast(`Incidencia General creada. Padre #${padre} con ${hijos.length} tickets hijos vinculados.`);
+        hideModal();
+        
+        // Reset Form
+        document.getElementById('masiva-titulo').value = '';
+        document.getElementById('masiva-padre').value = '';
+        modal.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    });
+</script>

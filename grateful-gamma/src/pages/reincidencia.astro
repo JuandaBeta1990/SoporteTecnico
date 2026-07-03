@@ -1,0 +1,124 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Sistema de Reincidencias">
+    <div class="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] p-6">
+        <div class="w-full max-w-lg bg-[#1A1A1A] border border-[#333] rounded-2xl p-8 shadow-[0_0_50px_rgba(150,0,225,0.05)]">
+            <div class="flex justify-center mb-6">
+                <div class="w-16 h-16 bg-brand-primary/10 border border-brand-primary/30 rounded-2xl flex items-center justify-center text-brand-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                </div>
+            </div>
+            
+            <h1 class="text-3xl font-black text-white text-center mb-2">Reabrir Ticket</h1>
+            <p class="text-[#AAA] text-center mb-8 text-sm">Ingresa el número de tu ticket cerrado. Sólo puedes reportar una reincidencia si han pasado <b class="text-white">menos de 72 horas</b> desde su cierre (TEC-SOP-POL-011).</p>
+            
+            <div id="search-section" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-2">Número de Ticket</label>
+                    <input type="text" id="ticket-id" placeholder="Ej. 1022" class="w-full bg-[#121212] border border-[#444] px-4 py-3 rounded-lg text-white outline-none focus:border-brand-primary transition-colors text-lg font-mono font-bold" />
+                </div>
+                <button id="btn-search" class="w-full bg-brand-primary hover:bg-[#8300C4] text-white px-6 py-3.5 rounded-lg font-black shadow-[0_0_20px_rgba(150,0,225,0.4)] transition-all active:scale-95 flex items-center justify-center gap-2">
+                    VERIFICAR TICKET
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                </button>
+            </div>
+
+            <!-- Alerta de Error -->
+            <div id="error-alert" class="hidden mt-6 bg-red-500/10 border border-red-500/30 rounded-lg p-4 flex gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-400 shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div>
+                    <p class="text-red-400 font-bold text-sm mb-1">No es posible reabrir</p>
+                    <p class="text-[#AAA] text-xs leading-relaxed" id="error-msg">El ticket no existe o ya superó el tiempo máximo de 72 horas para reincidencia. Debes crear un ticket nuevo.</p>
+                </div>
+            </div>
+
+            <!-- Formulario de Reincidencia (Oculto inicialmente) -->
+            <div id="recurrence-form" class="hidden mt-6 space-y-5 border-t border-[#333] pt-6">
+                <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-4 flex gap-3 mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-400 shrink-0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <div>
+                        <p class="text-green-400 font-bold text-sm mb-1">Ticket válido para reincidencia</p>
+                        <p class="text-[#AAA] text-xs">El ticket <span id="valid-ticket-id" class="font-bold text-white"></span> fue cerrado recientemente. Puedes reportar la reincidencia a continuación.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-2">Detalles del problema que persiste <span class="text-red-500">*</span></label>
+                    <textarea rows="4" placeholder="Describe qué falló después del cierre..." class="w-full bg-[#121212] border border-[#444] px-4 py-3 rounded-lg text-white outline-none focus:border-brand-primary transition-colors text-sm resize-none"></textarea>
+                </div>
+
+                <button onclick="document.getElementById('success-modal').classList.remove('hidden')" class="w-full bg-[#222] border border-[#444] hover:border-brand-primary hover:text-brand-primary text-white px-6 py-3 rounded-lg font-black transition-all flex items-center justify-center gap-2">
+                    ENVIAR REINCIDENCIA
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <a href="/portal/nuevo-ticket" class="text-brand-primary hover:text-[#B366FF] text-sm font-bold transition-colors underline-offset-4 hover:underline">O crear un ticket nuevo</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ÉXITO -->
+    <div id="success-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-2xl w-full max-w-sm p-8 text-center shadow-[0_0_60px_rgba(150,0,225,0.2)]">
+            <div class="w-20 h-20 bg-green-500/10 border border-green-500/30 rounded-full flex items-center justify-center text-green-400 mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h2 class="text-2xl font-black text-white mb-2">Ticket Reabierto</h2>
+            <p class="text-[#AAA] text-sm mb-8">Hemos registrado la reincidencia exitosamente. Nuestro equipo será notificado y se activará como prioridad.</p>
+            <a href="/" class="block w-full bg-brand-primary hover:bg-[#8300C4] text-white px-6 py-3 rounded-lg font-black transition-all active:scale-95 shadow-[0_0_15px_rgba(150,0,225,0.4)]">
+                VOLVER AL INICIO
+            </a>
+        </div>
+    </div>
+</Layout>
+
+<script is:inline>
+    const btnSearch = document.getElementById('btn-search');
+    const inputId = document.getElementById('ticket-id');
+    const errorAlert = document.getElementById('error-alert');
+    const errorMsg = document.getElementById('error-msg');
+    const recurrenceForm = document.getElementById('recurrence-form');
+    const validTicketId = document.getElementById('valid-ticket-id');
+
+    // Base de datos simulada de tickets para demostración
+    const mockTickets = {
+        '1022': { status: 'cerrado', hoursSinceClose: 48 }, // Válido (<= 72h)
+        '1020': { status: 'cerrado', hoursSinceClose: 96 }, // Inválido (> 72h)
+        '1025': { status: 'abierto', hoursSinceClose: null } // Inválido (no cerrado)
+    };
+
+    btnSearch.addEventListener('click', () => {
+        const id = inputId.value.trim();
+        
+        // Reset state
+        errorAlert.classList.add('hidden');
+        recurrenceForm.classList.add('hidden');
+        inputId.classList.remove('border-red-500');
+
+        if (!id) {
+            inputId.classList.add('border-red-500');
+            return;
+        }
+
+        const ticket = mockTickets[id];
+
+        if (!ticket) {
+            errorMsg.textContent = 'El número de ticket ingresado no existe en nuestro sistema. Verifica e intenta de nuevo.';
+            errorAlert.classList.remove('hidden');
+        } else if (ticket.status !== 'cerrado') {
+            errorMsg.textContent = 'Este ticket no está cerrado. Solo puedes reportar reincidencias en tickets que ya fueron cerrados.';
+            errorAlert.classList.remove('hidden');
+        } else if (ticket.hoursSinceClose > 72) {
+            errorMsg.textContent = `El ticket fue cerrado hace ${ticket.hoursSinceClose} horas. Han pasado más de 72 horas (límite para reincidencia). Debes abrir un ticket nuevo.`;
+            errorAlert.classList.remove('hidden');
+        } else {
+            // Válido
+            validTicketId.textContent = '#' + id;
+            recurrenceForm.classList.remove('hidden');
+        }
+    });
+</script>

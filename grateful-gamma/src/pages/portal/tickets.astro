@@ -1,0 +1,1354 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Mis Tickets">
+    <div class="p-8 w-full max-w-7xl mx-auto flex-1 flex flex-col">
+        <header
+            class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4"
+        >
+            <div>
+                <h1
+                    class="text-4xl font-black text-white tracking-tight flex items-center gap-4"
+                >
+                    Panel de Cliente
+                    <span
+                        class="bg-[#222] border border-[#333] text-[#AAA] px-3 py-1 rounded text-xs font-bold"
+                        >Empresa X</span
+                    >
+                </h1>
+                <p class="text-[#888] text-lg mt-2">
+                    Gestiona y haz seguimiento a tus solicitudes de soporte
+                    técnico.
+                </p>
+            </div>
+            <a
+                href="/portal/nuevo-ticket"
+                class="bg-brand-primary text-white px-6 py-2.5 rounded font-bold hover:bg-[#8300C4] hover:shadow-[0_0_15px_rgb(150,0,225,0.4)] transition-all active:scale-95 flex items-center gap-2"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    ><path d="M5 12h14"></path><path d="M12 5v14"></path></svg
+                >
+                CREAR NUEVO TICKET
+            </a>
+        </header>
+
+        <!-- Base de Conocimiento (Auto-Servicio) -->
+        <div
+            class="bg-brand-primary/10 border border-brand-primary/30 p-6 rounded-lg mb-6 shadow-sm flex flex-col md:flex-row items-center gap-6"
+        >
+            <div class="flex-1">
+                <h2 class="text-white font-black text-2xl mb-1">
+                    Base de Conocimiento
+                </h2>
+                <p class="text-[#888] text-sm">
+                    Busca tutoriales y soluciones antes de crear un ticket para
+                    ahorrar tiempo.
+                </p>
+            </div>
+            <div class="w-full md:w-[500px] relative">
+                <input
+                    id="kb-search-input"
+                    type="text"
+                    placeholder="Ej: ¿Cómo configuro la API? o 'Error 500'"
+                    class="w-full bg-[#1A1A1A] border border-[#444] p-4 pl-12 rounded-lg outline-none focus:border-brand-primary text-white text-base"
+                />
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="absolute left-3 top-3.5 text-[#666]"
+                    ><circle cx="11" cy="11" r="8"></circle><path
+                        d="m21 21-4.3-4.3"></path></svg
+                >
+                <button
+                    id="kb-search-btn"
+                    class="absolute right-3 top-3 bg-[#333] hover:bg-[#444] text-white px-4 py-1.5 rounded text-sm font-bold transition-colors"
+                    >Buscar</button
+                >
+            </div>
+        </div>
+
+        <!-- Contenedor de Resultados de Búsqueda RAG -->
+        <div id="rag-search-results" class="hidden bg-[#1A1A1A] border border-brand-primary/30 p-6 rounded-lg mb-6 shadow-lg shadow-brand-primary/5 transition-all duration-300">
+            <div class="flex justify-between items-start mb-4 border-b border-[#333] pb-4">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-primary opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-primary"></span>
+                    </span>
+                    <h3 class="text-white font-bold text-lg">Respuesta Sugerida por Copiloto AI</h3>
+                </div>
+                <button id="close-rag-search-btn" class="text-[#666] hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div id="rag-search-loading" class="hidden flex flex-col items-center justify-center py-6 text-[#888] gap-3">
+                <div class="w-8 h-8 border-3 border-brand-primary border-t-transparent rounded-full animate-spin"></div>
+                <span class="text-sm">Buscando en la base de conocimientos y generando respuesta con Gemini...</span>
+            </div>
+            <div id="rag-search-content" class="hidden flex flex-col gap-4">
+                <p id="rag-answer-text" class="text-white text-base leading-relaxed bg-[#121212] p-4 rounded border border-[#222] whitespace-pre-wrap"></p>
+                <div class="flex flex-wrap gap-4 text-xs">
+                    <div class="text-[#888] font-bold">Similitud: <span id="rag-similarity-value" class="text-green-400">0.0%</span></div>
+                    <div class="text-[#888] font-bold">Fuentes citadas: <span id="rag-sources-list" class="text-white"></span></div>
+                </div>
+            </div>
+            <div id="rag-escalation-banner" class="hidden bg-yellow-500/10 border border-yellow-500/20 p-4 rounded-lg flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-500 shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <p class="text-sm text-[#DDD]" id="rag-escalation-text"></p>
+                </div>
+                <a href="/portal/nuevo-ticket" class="bg-brand-primary hover:bg-[#8300C4] text-white px-4 py-2 rounded text-xs font-bold transition-all whitespace-nowrap">Crear Ticket de Soporte</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- AUTOSERVICIO: FAQ + GUÍA DE INICIO + DOCUMENTACIÓN API       -->
+        <!-- ============================================================ -->
+        <div class="mb-10 grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <!-- ─── FAQ Acordeón ─── -->
+            <!-- ─── Columna Izquierda: FAQ + SLA ─── -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <!-- FAQ Acordeón -->
+                <div
+                    class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden shadow-sm h-fit"
+                >
+                <div
+                    class="px-6 py-4 border-b border-[#333] flex items-center gap-3 bg-[#161616]"
+                >
+                    <div
+                        class="w-8 h-8 rounded-lg bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            ><circle cx="12" cy="12" r="10"></circle><path
+                                d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+                            ></path><path d="M12 17h.01"></path></svg
+                        >
+                    </div>
+                    <h2 class="text-white font-black text-xl">
+                        Preguntas Frecuentes
+                    </h2>
+                    <span
+                        class="ml-auto text-[#555] text-sm font-bold uppercase tracking-wider"
+                        >TEC-SOP-POL-011</span
+                    >
+                </div>
+                <div id="faq-list" class="divide-y divide-[#2a2a2a]">
+                    <div class="p-8 text-center text-[#666] text-sm italic">
+                        Cargando preguntas frecuentes desde la base de conocimientos...
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── Proceso de Gestión de Tickets (§8) ─── -->
+            <div class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden shadow-sm h-fit">
+                <div class="px-6 py-4 border-b border-[#333] flex items-center gap-3 bg-[#161616]">
+                    <div class="w-8 h-8 rounded-lg bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-pull-request-closed"><circle cx="6" cy="6" r="3"/><path d="M6 9v12"/><circle cx="18" cy="18" r="3"/><path d="M18 15V3"/><path d="m18 11-4-4 4-4"/></svg>
+                    </div>
+                    <h2 class="text-white font-black text-xl">Proceso de Atención</h2>
+                    <span class="ml-auto text-[#555] text-sm font-bold uppercase tracking-wider">§8 POLÍTICA</span>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- 8.1 -->
+                        <div class="relative pl-10 border-l-2 border-brand-primary/20 pb-2">
+                            <div class="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[#1A1A1A] border-2 border-brand-primary flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 rounded-full bg-brand-primary"></div>
+                            </div>
+                            <p class="text-white font-black text-base uppercase tracking-tight mb-2">8.1 Apertura del ticket</p>
+                            <p class="text-[#AAA] text-sm leading-relaxed">
+                                El cliente registra su solicitud a través del portal. Debe incluir: <b class="text-white">descripción, servicio afectado, impacto y evidencia gráfica</b> (capturas o logs) cuando aplique.
+                            </p>
+                        </div>
+                        <!-- 8.2 -->
+                        <div class="relative pl-10 border-l-2 border-brand-primary/20 pb-2">
+                            <div class="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[#1A1A1A] border-2 border-brand-primary flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 rounded-full bg-brand-primary"></div>
+                            </div>
+                            <p class="text-white font-black text-base uppercase tracking-tight mb-2">8.2 Clasificación</p>
+                            <p class="text-[#AAA] text-sm leading-relaxed">
+                                El agente valida la información, <b class="text-white">asigna la prioridad (P1-P4)</b> y envía confirmación dentro del tiempo de primera respuesta definido en los SLAs.
+                            </p>
+                        </div>
+                        <!-- 8.3 -->
+                        <div class="relative pl-10 border-l-2 border-brand-primary/20 pb-2">
+                            <div class="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[#1A1A1A] border-2 border-brand-primary flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 rounded-full bg-brand-primary"></div>
+                            </div>
+                            <p class="text-white font-black text-base uppercase tracking-tight mb-2">8.3 Resolución y cierre</p>
+                            <p class="text-[#AAA] text-sm leading-relaxed">
+                                Una vez resuelto, se notifica al cliente y se documenta la solución. El cliente tiene <b class="text-white">48 horas para reabrirlo</b> si el problema persiste.
+                            </p>
+                        </div>
+                        <!-- 8.4 -->
+                        <div class="relative pl-10 border-l-2 border-[#333] pb-2">
+                            <div class="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[#1A1A1A] border-2 border-[#444] flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 rounded-full bg-[#444]"></div>
+                            </div>
+                            <p class="text-white font-black text-base uppercase tracking-tight mb-2">8.4 Escalamiento</p>
+                            <p class="text-[#AAA] text-sm leading-relaxed">
+                                Tickets no resueltos en Nivel 1 se escalan a <b class="text-white">Nivel 2 (Especialista) o Nivel 3 (Gerencia)</b>. El cliente es notificado del nuevo responsable asignado.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tiempos de Respuesta SLA -->
+            <div class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden shadow-sm h-fit">
+                <div class="px-5 py-4 border-b border-[#333] flex items-center gap-3 bg-[#161616]">
+                    <div class="w-8 h-8 rounded-lg bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <h2 class="text-white font-black text-xl">Tiempos de Respuesta (SLA)</h2>
+                    <span class="ml-auto text-[#555] text-xs font-bold uppercase tracking-wider">TEC-SOP-POL-011</span>
+                </div>
+                <div class="p-5">
+                    <div id="sla-grid" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="col-span-4 text-center py-6 text-[#666] text-xs italic">
+                            Cargando políticas de SLA desde la base de datos...
+                        </div>
+                    </div>
+                    <p class="text-center text-xs text-[#555] mt-6 font-medium uppercase tracking-widest">Horario hábil UTC-5 (Colombia) · Lunes a Viernes 8:00 AM — 6:00 PM</p>
+                </div>
+            </div>
+        </div>
+
+            <!-- ─── Panel Derecho: Guía de Inicio + API Docs ─── -->
+            <div class="flex flex-col gap-6">
+                <!-- Guía de Inicio -->
+                <div
+                    class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden shadow-sm"
+                >
+                    <div
+                        class="px-5 py-4 border-b border-[#333] flex items-center gap-3 bg-[#161616]"
+                    >
+                        <div
+                            class="w-8 h-8 rounded-lg bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path d="M22 10v6M2 10l10-5 10 5-10 5z"
+                                ></path><path d="M6 12v5c3 3 9 3 12 0v-5"
+                                ></path></svg
+                            >
+                        </div>
+                        <h2 class="text-white font-black text-xl">
+                            Guía de Inicio
+                        </h2>
+                    </div>
+                    <div class="p-5 space-y-3">
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="w-8 h-8 rounded-full bg-brand-primary text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5"
+                            >
+                                1
+                            </div>
+                            <div>
+                                <p class="text-white font-bold text-base">
+                                    Busca en la base de conocimientos
+                                </p>
+                                <p class="text-[#777] text-sm mt-1">
+                                    Muchas dudas ya tienen respuesta. Usa el
+                                    buscador antes de crear un ticket.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="w-8 h-8 rounded-full bg-brand-primary text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5"
+                            >
+                                2
+                            </div>
+                            <div>
+                                <p class="text-white font-bold text-base">
+                                    Crea tu ticket con detalle
+                                </p>
+                                <p class="text-[#777] text-sm mt-1">
+                                    Incluye: descripción del problema, servicio
+                                    afectado y capturas de pantalla.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="w-8 h-8 rounded-full bg-brand-primary text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5"
+                            >
+                                3
+                            </div>
+                            <div>
+                                <p class="text-white font-bold text-base">
+                                    Recibe confirmación por correo
+                                </p>
+                                <p class="text-[#777] text-sm mt-1">
+                                    Recibirás el número de ticket, prioridad
+                                    asignada y tiempo estimado de respuesta.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="w-8 h-8 rounded-full bg-[#333] text-[#888] text-xs font-black flex items-center justify-center shrink-0 mt-0.5"
+                            >
+                                4
+                            </div>
+                            <div>
+                                <p class="text-white font-bold text-base">
+                                    Responde en máx. 4 horas hábiles
+                                </p>
+                                <p class="text-[#777] text-sm mt-1">
+                                    Para no pausar el SLA, responde las
+                                    consultas del equipo dentro de ese plazo.
+                                </p>
+                            </div>
+                        </div>
+                        <a
+                            href="/portal/nuevo-ticket"
+                            class="mt-4 w-full bg-brand-primary/10 border border-brand-primary/30 text-brand-primary font-bold text-base py-4 rounded-xl flex items-center justify-center gap-3 hover:bg-brand-primary hover:text-white transition-all shadow-lg shadow-brand-primary/5"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path d="M5 12h14"></path><path d="M12 5v14"
+                                ></path></svg
+                            >
+                        </a>
+
+                        <!-- Canales de Atención -->
+                        <div class="border-t border-[#2a2a2a] pt-5 space-y-3">
+                            <p
+                                class="text-xs font-black uppercase tracking-widest text-[#555] mb-3"
+                            >
+                                Canales de Atención Disponibles
+                            </p>
+                            <div
+                                class="flex items-center gap-3 bg-[#161616] border border-[#2a2a2a] rounded-lg px-3 py-2"
+                            >
+                                <div
+                                    class="w-6 h-6 rounded bg-brand-primary/10 flex items-center justify-center shrink-0"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        class="text-brand-primary"
+                                        ><rect
+                                            width="20"
+                                            height="16"
+                                            x="2"
+                                            y="4"
+                                            rx="2"></rect><path
+                                            d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
+                                        ></path></svg
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-white text-sm font-bold">
+                                        Portal de Tickets
+                                    </p>
+                                    <p class="text-[#666] text-xs">
+                                        Canal principal — obligatorio para toda
+                                        gestión
+                                    </p>
+                                </div>
+                                <span
+                                    class="ml-auto text-xs font-black text-green-400 bg-green-500/10 border border-green-500/20 px-3 py-1 rounded-full"
+                                    >Activo</span
+                                >
+                            </div>
+                            <div
+                                class="flex items-center gap-3 bg-[#161616] border border-[#2a2a2a] rounded-lg px-3 py-2"
+                            >
+                                <div
+                                    class="w-6 h-6 rounded bg-green-500/10 flex items-center justify-center shrink-0"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        class="text-green-400"
+                                        ><path
+                                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.55 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.18a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16a2 2 0 0 1 .27.92z"
+                                        ></path></svg
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-white text-sm font-bold">
+                                        WhatsApp
+                                    </p>
+                                    <p class="text-[#666] text-xs">
+                                        Solo avisos informales — no reemplaza el
+                                        portal
+                                    </p>
+                                </div>
+                                <span
+                                    class="ml-auto text-xs font-black text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 px-3 py-1 rounded-full"
+                                    >Secundario</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Política: Exclusiones y Compromisos -->
+                <div
+                    class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden shadow-sm"
+                >
+                    <div
+                        class="px-5 py-4 border-b border-[#333] flex items-center gap-3 bg-[#161616]"
+                    >
+                        <div
+                            class="w-8 h-8 rounded-lg bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path
+                                    d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                ></path></svg
+                            >
+                        </div>
+                        <h2 class="text-white font-black text-xl">
+                            Política de Soporte
+                        </h2>
+                        <span
+                            class="ml-auto text-[#555] text-[10px] font-bold uppercase tracking-wider"
+                            >TEC-SOP-POL-011</span
+                        >
+                    </div>
+
+                    <div class="p-5 space-y-5">
+                        <!-- §9 Exclusiones -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <div
+                                    class="w-5 h-5 rounded bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="11"
+                                        height="11"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        class="text-red-400"
+                                        ><path d="M18 6 6 18"></path><path
+                                            d="m6 6 12 12"></path></svg
+                                    >
+                                </div>
+                                <p
+                                    class="text-sm font-black uppercase tracking-widest text-[#888]"
+                                >
+                                    Exclusiones del Soporte
+                                </p>
+                            </div>
+                            <ul class="space-y-2">
+                                <li
+                                    class="flex items-start gap-3 text-sm text-[#AAA] leading-relaxed"
+                                >
+                                    <span
+                                        class="text-red-500 font-black shrink-0 mt-0.5"
+                                        >✕</span
+                                    >
+                                    Modificaciones al alcance sin adenda contractual
+                                    firmada.
+                                </li>
+                                <li
+                                    class="flex items-start gap-3 text-sm text-[#AAA] leading-relaxed"
+                                >
+                                    <span
+                                        class="text-red-500 font-black shrink-0 mt-0.5"
+                                        >✕</span
+                                    >
+                                    Errores por intervención del cliente en sistemas
+                                    sin autorización previa.
+                                </li>
+                                <li
+                                    class="flex items-start gap-3 text-sm text-[#AAA] leading-relaxed"
+                                >
+                                    <span
+                                        class="text-red-500 font-black shrink-0 mt-0.5"
+                                        >✕</span
+                                    >
+                                    Soporte a sistemas de terceros no contemplados
+                                    en el contrato.
+                                </li>
+                                <li
+                                    class="flex items-start gap-3 text-sm text-[#AAA] leading-relaxed"
+                                >
+                                    <span
+                                        class="text-red-500 font-black shrink-0 mt-0.5"
+                                        >✕</span
+                                    >
+                                    Solicitudes de nuevas funcionalidades (se gestionan
+                                    como proyectos independientes).
+                                </li>
+                                <li
+                                    class="flex items-start gap-3 text-sm text-[#AAA] leading-relaxed"
+                                >
+                                    <span
+                                        class="text-red-500 font-black shrink-0 mt-0.5"
+                                        >✕</span
+                                    >
+                                    Incidencias por cortes de servicios de terceros
+                                    fuera del control de Simplificalo.AI.
+                                </li>
+                            </ul>
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="px-5 py-3 bg-[#161616] border-t border-[#333] flex items-center justify-center gap-2"
+                    >
+                        <div
+                            class="text-[10px] text-[#555] font-bold uppercase tracking-widest text-center"
+                        >
+                            Simplificalo.AI · Confidencial · TEC-SOP-POL-011 v1.0
+                        </div>
+                    </div>
+                </div>
+
+                <!-- §10 — Compromisos del Cliente (Box aparte) -->
+                <div
+                    class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden shadow-sm"
+                >
+                    <div
+                        class="px-5 py-4 border-b border-[#333] flex items-center gap-3 bg-green-500/5"
+                    >
+                        <div
+                            class="w-10 h-10 rounded-lg bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-handshake"><path d="m11 17 2 2 6-6"/><path d="m22 10-6 6-2-2"/><path d="M7 21l-5-5 5-5"/><path d="m7 3 5 5 5-5"/><path d="M2 8l5 5 5-5"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-green-400 font-black text-lg uppercase tracking-tight">Compromisos del Cliente</p>
+                            <p class="text-green-400/50 text-[10px] font-bold uppercase tracking-widest leading-none mt-1">Acuerdo de Servicio §10</p>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-4 text-base text-[#AAA] leading-relaxed">
+                                <span class="w-6 h-6 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-500 font-black shrink-0 text-xs mt-0.5">✓</span>
+                                <div>
+                                    <p class="text-white font-bold text-sm">Registro Centralizado</p>
+                                    <p class="text-[13px] mt-0.5">Registrar todas las solicitudes exclusivamente a través del portal de tickets.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4 text-base text-[#AAA] leading-relaxed">
+                                <span class="w-6 h-6 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-500 font-black shrink-0 text-xs mt-0.5">✓</span>
+                                <div>
+                                    <p class="text-white font-bold text-sm">Calidad de Información</p>
+                                    <p class="text-[13px] mt-0.5">Proporcionar información completa, capturas y logs al abrir un ticket.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4 text-base text-[#AAA] leading-relaxed">
+                                <span class="w-6 h-6 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-500 font-black shrink-0 text-xs mt-0.5">✓</span>
+                                <div>
+                                    <p class="text-white font-bold text-sm">Punto de Contacto</p>
+                                    <p class="text-[13px] mt-0.5">Designar un responsable técnico oficial para las comunicaciones de soporte.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4 text-base text-[#AAA] leading-relaxed">
+                                <span class="w-6 h-6 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-500 font-black shrink-0 text-xs mt-0.5">✓</span>
+                                <div>
+                                    <p class="text-white font-bold text-sm">Disponibilidad</p>
+                                    <p class="text-[13px] mt-0.5">Responder al equipo en un plazo no mayor a <b class="text-white">4 horas hábiles</b>.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4 text-base text-[#AAA] leading-relaxed">
+                                <span class="w-6 h-6 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-500 font-black shrink-0 text-xs mt-0.5">✓</span>
+                                <div>
+                                    <p class="text-white font-bold text-sm">Confidencialidad</p>
+                                    <p class="text-[13px] mt-0.5">No compartir credenciales del portal con personas no autorizadas.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- FIN AUTOSERVICIO -->
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div
+                class="bg-[#1A1A1A] border border-[#333] p-4 rounded-lg shadow-sm flex items-center justify-between"
+            >
+                <div>
+                    <p
+                        class="text-[#777] font-bold uppercase tracking-wider mb-1"
+                    >
+                        Tickets Abiertos
+                    </p>
+                    <p id="kpi-open-tickets" class="text-[24px] font-black text-white">-</p>
+                </div>
+                <div
+                    class="w-10 h-10 rounded bg-[#222] border border-[#333] flex items-center justify-center text-brand-primary"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        ><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg
+                    >
+                </div>
+            </div>
+            <div
+                class="bg-[#1A1A1A] border border-[#333] p-4 rounded-lg shadow-sm flex items-center justify-between"
+            >
+                <div>
+                    <p
+                        class="text-[#777] font-bold uppercase tracking-wider mb-1"
+                    >
+                        Requieren Atención
+                    </p>
+                    <p id="kpi-attention-tickets" class="text-[24px] font-black text-white">-</p>
+                </div>
+                <div
+                    class="w-10 h-10 rounded bg-[#222] border border-[#333] flex items-center justify-center text-red-500"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        ><circle cx="12" cy="12" r="10"></circle><line
+                            x1="12"
+                            x2="12"
+                            y1="8"
+                            y2="12"></line><line
+                            x1="12"
+                            x2="12.01"
+                            y1="16"
+                            y2="16"></line></svg
+                    >
+                </div>
+            </div>
+            <div
+                class="bg-[#1A1A1A] border border-[#333] p-4 rounded-lg shadow-sm flex items-center justify-between"
+            >
+                <div>
+                    <p
+                        class="text-[#777] font-bold uppercase tracking-wider mb-1"
+                    >
+                        Resueltos (Mes)
+                    </p>
+                    <p id="kpi-resolved-tickets" class="text-[24px] font-black text-white">-</p>
+                </div>
+                <div
+                    class="w-10 h-10 rounded bg-[#222] border border-[#333] flex items-center justify-center text-green-500"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        ><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"
+                        ></path><polyline points="22 4 12 14.01 9 11.01"
+                        ></polyline></svg
+                    >
+                </div>
+            </div>
+            <div
+                class="bg-[#1A1A1A] border border-[#333] p-4 rounded-lg shadow-sm flex items-center justify-between"
+            >
+                <div>
+                    <p
+                        class="text-[#777] font-bold uppercase tracking-wider mb-1"
+                    >
+                        SLA Promedio
+                    </p>
+                    <p id="kpi-sla" class="text-[24px] font-black text-white">-</p>
+                </div>
+                <div
+                    class="w-10 h-10 rounded bg-[#222] border border-[#333] flex items-center justify-center text-blue-500"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        ><circle cx="12" cy="12" r="10"></circle><polyline
+                            points="12 6 12 12 16 14"></polyline></svg
+                    >
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="bg-[#1A1A1A] border border-[#333] rounded-lg shadow-sm overflow-hidden flex-1 flex flex-col"
+        >
+            <div class="p-3 border-b border-[#333] bg-[#222] flex gap-3">
+                <input
+                    id="tickets-search-input"
+                    type="text"
+                    placeholder="Buscar por asunto o ID..."
+                    class="px-3 py-1.5 border border-[#444] rounded outline-none focus:border-brand-primary bg-[#111] w-64 text-white placeholder-[#555]"
+                />
+                <select
+                    id="tickets-status-filter"
+                    class="px-3 py-1.5 border border-[#444] rounded outline-none bg-[#111] text-[#AAA]"
+                >
+                    <option value="">Todos los estados</option>
+                    <option value="abierto">Abierto</option>
+                    <option value="en progreso">En progreso</option>
+                    <option value="resuelto">Resuelto</option>
+                </select>
+            </div>
+            <div class="overflow-x-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                    <thead
+                        class="bg-[#161616] uppercase tracking-wider text-[#777] font-bold border-b border-[#333]"
+                    >
+                        <tr>
+                            <th class="p-4 border-b border-[#333]">ID Ticket</th
+                            >
+                            <th class="p-4 border-b border-[#333]"
+                                >Asunto y Detalle</th
+                            >
+                            <th class="p-4 border-b border-[#333]">Categoría</th
+                            >
+                            <th class="p-4 border-b border-[#333]">Estado</th>
+                            <th class="p-4 border-b border-[#333]">Prioridad</th
+                            >
+                            <th class="p-4 border-b border-[#333]">SLA</th>
+                            <th class="p-4 border-b border-[#333] text-right"
+                                >Acción</th
+                            >
+                        </tr>
+                    </thead>
+                    <tbody id="tickets-body" class="text-gray-300">
+                        <tr>
+                            <td colspan="7" class="p-8 text-center text-[#666]">
+                                Cargando tus tickets desde la base de datos...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div
+                class="p-3 bg-[#161616] border-t border-[#333] text-[#777] flex justify-between items-center"
+            >
+                <span class="font-bold uppercase tracking-wider"
+                    >Mostrando 4 tickets de 4</span
+                >
+                <div class="flex gap-2">
+                    <button
+                        class="px-3 py-1 bg-[#222] border border-[#444] rounded hover:bg-[#333] hover:text-white transition-colors disabled:opacity-50 text-white font-bold"
+                        disabled>Anterior</button
+                    >
+                    <button
+                        class="px-3 py-1 bg-[#222] border border-[#444] rounded hover:bg-[#333] hover:text-white transition-colors disabled:opacity-50 text-white font-bold"
+                        disabled>Siguiente</button
+                    >
+                </div>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<script is:inline>
+    (function () {
+        document.addEventListener("click", function (e) {
+            var btn = e.target.closest(".faq-btn");
+            if (!btn) return;
+
+            var item = btn.parentElement;
+            var answer = btn.nextElementSibling;
+            var chevron = btn.querySelector(".faq-chevron");
+            var isOpen = answer && !answer.classList.contains("hidden");
+
+            // Close all
+            document.querySelectorAll(".faq-answer").forEach(function (a) {
+                a.classList.add("hidden");
+            });
+            document.querySelectorAll(".faq-chevron").forEach(function (c) {
+                c.style.transform = "rotate(0deg)";
+            });
+
+            // Open current if it was closed
+            if (!isOpen && answer) {
+                answer.classList.remove("hidden");
+                if (chevron) chevron.style.transform = "rotate(180deg)";
+            }
+        });
+    })();
+</script>
+
+<script>
+    import { supabase, API_URL } from "../../lib/supabase";
+
+    // Redirect if not logged in
+    async function checkAuth() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            window.location.href = "/login";
+            return;
+        }
+        loadTickets(session.user.id);
+        loadFAQs();
+        loadSLAs();
+    }
+
+    async function loadSLAs() {
+        const slaGrid = document.getElementById("sla-grid");
+        if (!slaGrid) return;
+
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) return;
+
+            const response = await fetch(`${API_URL}/api/prioridades`, {
+                headers: {
+                    "Authorization": `Bearer ${session.access_token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Error fetching SLAs");
+            }
+
+            const prioridades = await response.json();
+            
+            // Ordenar por el campo 'orden'
+            prioridades.sort((a: any, b: any) => a.orden - b.orden);
+
+            if (prioridades.length === 0) {
+                slaGrid.innerHTML = `
+                    <div class="col-span-4 text-center py-6 text-[#666] text-xs italic">
+                        No hay políticas de SLA configuradas en el sistema.
+                    </div>
+                `;
+                return;
+            }
+
+            function getSLACardStyles(priorityLevel: string) {
+                const level = priorityLevel.toLowerCase();
+                if (level.includes("critica") || level.includes("crítica") || level.includes("1")) {
+                    return {
+                        bg: "bg-red-500/5 border border-red-500/15",
+                        textColor: "text-red-400",
+                        label: "Crítica (P1)",
+                        desc: "Sistema completamente inoperante"
+                    };
+                } else if (level.includes("alta") || level.includes("2")) {
+                    return {
+                        bg: "bg-orange-500/5 border border-orange-500/15",
+                        textColor: "text-orange-400",
+                        label: "Alta (P2)",
+                        desc: "Falla en funcionalidad principal"
+                    };
+                } else if (level.includes("media") || level.includes("3")) {
+                    return {
+                        bg: "bg-yellow-500/5 border border-yellow-500/15",
+                        textColor: "text-yellow-400",
+                        label: "Media (P3)",
+                        desc: "Degradación parcial del servicio"
+                    };
+                }
+                return {
+                    bg: "bg-[#161616] border border-[#2a2a2a]",
+                    textColor: "text-[#888]",
+                    label: "Baja (P4)",
+                    desc: "Consultas, mejoras o requerimientos generales"
+                };
+            }
+
+            let html = "";
+            prioridades.forEach((pri: any) => {
+                const styles = getSLACardStyles(pri.nivel);
+                
+                // Formatear tiempos (horas)
+                const rptaStr = pri.tiempo_respuesta_horas === 1 
+                    ? "1 hora" 
+                    : `${pri.tiempo_respuesta_horas}h hábiles`;
+                
+                const resoluStr = `${pri.tiempo_resolucion_horas}h hábiles`;
+
+                html += `
+                    <div class="${styles.bg} rounded-xl p-5 flex flex-col justify-between">
+                        <div>
+                            <p class="${styles.textColor} font-black text-sm uppercase tracking-widest mb-2">
+                                ${styles.label}
+                            </p>
+                            <p class="text-[#888] text-xs leading-snug mb-4">
+                                ${styles.desc}
+                            </p>
+                        </div>
+                        <div class="space-y-2 mt-auto">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-[#555]">1ª Rpta:</span> 
+                                <span class="text-white font-bold">${rptaStr}</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-[#555]">Resolu:</span> 
+                                <span class="text-white font-bold">${resoluStr}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            slaGrid.innerHTML = html;
+        } catch (err) {
+            console.error("Error loading SLAs:", err);
+            slaGrid.innerHTML = `
+                <div class="col-span-4 text-center py-6 text-red-400 text-xs">
+                    Error al cargar las políticas de SLA.
+                </div>
+            `;
+        }
+    }
+
+    async function loadFAQs() {
+        const faqList = document.getElementById("faq-list");
+        if (!faqList) return;
+
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) return;
+
+            const response = await fetch(`${API_URL}/api/kb/articulos`, {
+                headers: {
+                    "Authorization": `Bearer ${session.access_token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Error fetching FAQs");
+            }
+
+            const articles = await response.json();
+            
+            // Filtrar solo los artículos que tengan etiqueta 'faq'
+            const faqs = articles.filter((art: any) => 
+                art.etiquetas && art.etiquetas.includes("faq")
+            );
+
+            if (faqs.length === 0) {
+                faqList.innerHTML = `
+                    <div class="p-8 text-center text-[#666] text-sm italic">
+                        No hay preguntas frecuentes registradas en la base de conocimientos.
+                    </div>
+                `;
+                return;
+            }
+
+            let html = "";
+            faqs.forEach((faq: any) => {
+                html += `
+                    <div class="faq-item">
+                        <button
+                            class="faq-btn w-full text-left px-8 py-7 flex items-center justify-between gap-6 hover:bg-[#222] transition-colors group"
+                        >
+                            <span
+                                class="text-white font-bold text-lg group-hover:text-brand-primary transition-colors"
+                            >
+                                ${faq.titulo}
+                            </span>
+                            <svg
+                                class="faq-chevron shrink-0 text-[#666] transition-transform duration-200"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                        <div
+                            class="faq-answer hidden px-8 pb-6 text-base text-[#AAA] leading-relaxed"
+                        >
+                            ${faq.contenido}
+                        </div>
+                    </div>
+                `;
+            });
+            faqList.innerHTML = html;
+        } catch (err) {
+            console.error("Error loading FAQs:", err);
+            faqList.innerHTML = `
+                <div class="p-8 text-center text-red-400 text-sm">
+                    Error al cargar las preguntas frecuentes.
+                </div>
+            `;
+        }
+    }
+
+    let localTickets: any[] = [];
+
+    async function loadTickets(userId: string) {
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = "/login";
+                return;
+            }
+
+            // Fetch tickets from Express Backend API
+            const response = await fetch(`${API_URL}/api/tickets`, {
+                headers: {
+                    "Authorization": `Bearer ${session.access_token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Error en la respuesta del servidor de tickets.");
+            }
+
+            const tickets = await response.json();
+            localTickets = tickets || [];
+            filterAndRenderTickets();
+        } catch (err) {
+            console.error("Error fetching tickets:", err);
+            const tbody = document.getElementById("tickets-body");
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="p-8 text-center text-red-400">
+                            Error al conectar con el servidor de tickets.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+    }
+
+    function filterAndRenderTickets() {
+        const searchInput = document.getElementById("tickets-search-input") as HTMLInputElement;
+        const statusFilter = document.getElementById("tickets-status-filter") as HTMLSelectElement;
+
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : "";
+        const statusVal = statusFilter ? statusFilter.value.toLowerCase() : "";
+
+        const filtered = localTickets.filter(ticket => {
+            const matchesQuery = !query || 
+                ticket.titulo.toLowerCase().includes(query) || 
+                ticket.descripcion.toLowerCase().includes(query) ||
+                ticket.id.toLowerCase().includes(query);
+
+            const statusName = (ticket.estados?.nombre_estado || "").toLowerCase();
+            const matchesStatus = !statusVal || statusName.includes(statusVal);
+
+            return matchesQuery && matchesStatus;
+        });
+
+        renderTickets(filtered);
+    }
+
+    function getStatusBadgeStyle(statusName: string) {
+        const name = statusName.toLowerCase();
+        if (name.includes("abierto")) {
+            return "bg-[#332A1A] text-[#FFB84D] border border-[#735A2B]";
+        } else if (name.includes("progreso")) {
+            return "bg-[#1A2633] text-[#4D9EFF] border border-[#2B4B73]";
+        } else if (name.includes("resuelto")) {
+            return "bg-[#1A3326] text-[#4DFF88] border border-[#2B734B]";
+        }
+        return "bg-[#222] text-[#AAA] border border-[#333]";
+    }
+
+    function getPriorityBadgeStyle(priorityLevel: string) {
+        const level = priorityLevel.toLowerCase();
+        if (level.includes("critica") || level.includes("crítica") || level.includes("1")) {
+            return { color: "text-red-400", dot: "bg-red-500 animate-pulse", label: "P1 - Crítica" };
+        } else if (level.includes("alta") || level.includes("2")) {
+            return { color: "text-orange-400", dot: "bg-orange-500", label: "P2 - Alta" };
+        } else if (level.includes("media") || level.includes("3")) {
+            return { color: "text-yellow-400", dot: "bg-yellow-500", label: "P3 - Media" };
+        }
+        return { color: "text-gray-400", dot: "bg-gray-500", label: "P4 - Baja" };
+    }
+
+    function renderTickets(tickets: any[]) {
+        const tbody = document.getElementById("tickets-body");
+        if (!tbody) return;
+
+        if (tickets.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="p-8 text-center text-[#666]">
+                        No tienes ningún ticket registrado.
+                    </td>
+                </tr>
+            `;
+            updateKPIs([]);
+            return;
+        }
+
+        let html = "";
+        tickets.forEach(ticket => {
+            const categoryName = ticket.categorias?.nombre_categoria || "Sin categoría";
+            const statusName = ticket.estados?.nombre_estado || "Abierto";
+            const priorityLevel = ticket.prioridades?.nivel || "Baja";
+            const date = new Date(ticket.fecha_creacion).toLocaleDateString("es-CO");
+
+            const statusStyle = getStatusBadgeStyle(statusName);
+            const priority = getPriorityBadgeStyle(priorityLevel);
+
+            html += `
+                <tr class="bg-[#1A1A1A] hover:bg-[#222] transition-colors group">
+                    <td class="p-4 border-b border-[#333] font-mono font-bold text-white">
+                        #${ticket.id.substring(0, 6).toUpperCase()}
+                    </td>
+                    <td class="p-4 border-b border-[#333]">
+                        <p class="font-bold text-white mb-0.5">${ticket.titulo}</p>
+                        <p class="text-[#777] text-xs max-w-md truncate">${ticket.descripcion}</p>
+                    </td>
+                    <td class="p-4 border-b border-[#333] text-[#AAA]">
+                        ${categoryName}
+                    </td>
+                    <td class="p-4 border-b border-[#333]">
+                        <span class="${statusStyle} px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px]">
+                            ${statusName}
+                        </span>
+                    </td>
+                    <td class="p-4 border-b border-[#333]">
+                        <div class="flex items-center gap-2">
+                            <div class="w-1.5 h-1.5 rounded-full ${priority.dot}"></div>
+                            <span class="font-bold text-xs ${priority.color}">${priority.label}</span>
+                        </div>
+                    </td>
+                    <td class="p-4 border-b border-[#333]">
+                        <span class="text-xs text-[#AAA]">${date}</span>
+                    </td>
+                    <td class="p-4 border-b border-[#333] text-right">
+                        <a href="/portal/tickets?id=${ticket.id}" class="bg-[#222] border border-[#444] text-white px-3 py-1.5 rounded hover:bg-brand-primary hover:border-brand-primary transition-colors font-bold text-xs flex items-center justify-end gap-2 ml-auto w-fit">
+                            Ver Detalles
+                        </a>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+        updateKPIs(tickets);
+    }
+
+    function updateKPIs(tickets: any[]) {
+        const openTickets = tickets.filter(t => {
+            const name = (t.estados?.nombre_estado || "").toLowerCase();
+            return name.includes("abierto") || name.includes("progreso");
+        }).length;
+
+        const attentionTickets = tickets.filter(t => {
+            const priority = (t.prioridades?.nivel || "").toLowerCase();
+            const status = (t.estados?.nombre_estado || "").toLowerCase();
+            return (priority.includes("critica") || priority.includes("crítica") || priority.includes("1")) && !status.includes("resuelto");
+        }).length;
+
+        const resolvedTickets = tickets.filter(t => {
+            const name = (t.estados?.nombre_estado || "").toLowerCase();
+            return name.includes("resuelto");
+        }).length;
+
+        const openEl = document.getElementById("kpi-open-tickets");
+        const attentionEl = document.getElementById("kpi-attention-tickets");
+        const resolvedEl = document.getElementById("kpi-resolved-tickets");
+        const slaEl = document.getElementById("kpi-sla");
+
+        if (openEl) openEl.textContent = openTickets.toString();
+        if (attentionEl) attentionEl.textContent = attentionTickets.toString();
+        if (resolvedEl) resolvedEl.textContent = resolvedTickets.toString();
+        if (slaEl) slaEl.textContent = "98%";
+    }
+
+    // Bind search and filter event listeners for tickets table
+    const tSearchInput = document.getElementById("tickets-search-input");
+    const tStatusFilter = document.getElementById("tickets-status-filter");
+
+    if (tSearchInput) {
+        tSearchInput.addEventListener("input", filterAndRenderTickets);
+    }
+    if (tStatusFilter) {
+        tStatusFilter.addEventListener("change", filterAndRenderTickets);
+    }
+
+    // Run Auth Verification
+    checkAuth();
+
+    // RAG Search Logic
+    const searchInput = document.getElementById("kb-search-input") as HTMLInputElement;
+    const searchBtn = document.getElementById("kb-search-btn");
+    const resultsContainer = document.getElementById("rag-search-results");
+    const searchLoading = document.getElementById("rag-search-loading");
+    const searchContent = document.getElementById("rag-search-content");
+    const answerText = document.getElementById("rag-answer-text");
+    const similarityVal = document.getElementById("rag-similarity-value");
+    const sourcesList = document.getElementById("rag-sources-list");
+    const escalationBanner = document.getElementById("rag-escalation-banner");
+    const escalationText = document.getElementById("rag-escalation-text");
+    const closeResultsBtn = document.getElementById("close-rag-search-btn");
+
+    if (closeResultsBtn && resultsContainer) {
+        closeResultsBtn.addEventListener("click", () => {
+            resultsContainer.classList.add("hidden");
+        });
+    }
+
+    async function handleRAGSearch() {
+        if (!searchInput || !searchInput.value.trim()) return;
+        const query = searchInput.value.trim();
+
+        if (resultsContainer) {
+            resultsContainer.classList.remove("hidden");
+        }
+        if (searchLoading) searchLoading.classList.remove("hidden");
+        if (searchContent) searchContent.classList.add("hidden");
+        if (escalationBanner) escalationBanner.classList.add("hidden");
+
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) return;
+
+            const response = await fetch(`${API_URL}/api/knowledge/search`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({
+                    question: query,
+                    confidenceThreshold: 0.7
+                })
+            });
+
+            if (searchLoading) searchLoading.classList.add("hidden");
+
+            if (response.ok) {
+                const result = await response.json();
+                
+                if (result.escalate) {
+                    if (escalationBanner) escalationBanner.classList.remove("hidden");
+                    if (escalationText) escalationText.textContent = result.answer;
+                } else {
+                    if (searchContent) searchContent.classList.remove("hidden");
+                    if (answerText) answerText.textContent = result.answer;
+                    
+                    if (result.sources && result.sources.length > 0) {
+                        const maxSimilarity = Math.max(...result.sources.map((s: any) => s.similarity));
+                        if (similarityVal) similarityVal.textContent = (maxSimilarity * 100).toFixed(1) + "%";
+                        
+                        const sourceNames = result.sources.map((s: any) => s.documentName);
+                        const uniqueSourceNames = [...new Set(sourceNames)];
+                        if (sourcesList) sourcesList.textContent = uniqueSourceNames.join(", ");
+                    } else {
+                        if (similarityVal) similarityVal.textContent = "N/A";
+                        if (sourcesList) sourcesList.textContent = "Ninguno";
+                    }
+                }
+            } else {
+                if (escalationBanner) escalationBanner.classList.remove("hidden");
+                if (escalationText) escalationText.textContent = "Hubo un problema al procesar la búsqueda semántica. Por favor, intenta de nuevo o crea un ticket directamente.";
+            }
+        } catch (err) {
+            console.error("Error during RAG search:", err);
+            if (searchLoading) searchLoading.classList.add("hidden");
+            if (escalationBanner) escalationBanner.classList.remove("hidden");
+            if (escalationText) escalationText.textContent = "Error de red al conectar con el servidor de base de conocimientos.";
+        }
+    }
+
+    if (searchBtn) {
+        searchBtn.addEventListener("click", handleRAGSearch);
+    }
+    if (searchInput) {
+        searchInput.addEventListener("keypress", (e: KeyboardEvent) => {
+            if (e.key === "Enter") {
+                handleRAGSearch();
+            }
+        });
+    }
+</script>

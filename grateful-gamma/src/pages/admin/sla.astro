@@ -1,0 +1,244 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminSidebar from "../../components/AdminSidebar.astro";
+---
+
+<Layout title="Dashboard Agente - Gestor SLA">
+    <div class="flex flex-1 h-[calc(100vh-60px)] overflow-hidden bg-[#121212] font-sans">
+        <AdminSidebar activePage="sla" />
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden relative p-8">
+            <header class="mb-8 flex justify-between items-end">
+                <div>
+                    <h1 class="text-3xl font-black text-white mb-2">Gestor de SLA</h1>
+                    <p class="text-[#AAA] font-medium">Monitoreo de tiempos de respuesta y resolución.</p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 shadow-[0_0_15px_rgba(239,68,68,0.1)] border-t-2 border-t-red-500">
+                    <p class="text-xs font-bold text-[#888] uppercase tracking-wider mb-2">En Riesgo (SLA &lt; 1h)</p>
+                    <span class="text-4xl font-black text-white" id="kpi-at-risk">0</span>
+                </div>
+                <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 border-t-2 border-t-orange-500">
+                    <p class="text-xs font-bold text-[#888] uppercase tracking-wider mb-2">SLA Activo (1h - 4h)</p>
+                    <span class="text-4xl font-black text-white" id="kpi-active">0</span>
+                </div>
+                <div class="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 border-t-2 border-t-brand-primary">
+                    <p class="text-xs font-bold text-[#888] uppercase tracking-wider mb-2">SLA Cumplido Hoy</p>
+                    <span class="text-4xl font-black text-white" id="kpi-met">0</span>
+                </div>
+            </div>
+
+            <!-- SLA List -->
+            <h2 class="text-lg font-black text-white mb-4">Tickets Priorizados por Tiempo</h2>
+            <div class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden flex-1 overflow-y-auto">
+                <div id="sla-list" class="divide-y divide-[#333]">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast de notificación -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-[100] bg-[#1A1A1A] border border-brand-primary/40 rounded-xl px-5 py-3.5 shadow-[0_0_30px_rgba(150,0,225,0.2)] items-center gap-3 text-sm font-bold text-white">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span id="toast-msg">Acción completada con éxito</span>
+    </div>
+
+    <script>
+        import { supabase, API_URL } from "../../lib/supabase";
+
+        (async function() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = "/login";
+                return;
+            }
+
+            const headers = {
+                "Authorization": `Bearer ${session.access_token}`,
+                "Content-Type": "application/json"
+            };
+
+            let tickets: any[] = [];
+            let prioridades: any[] = [];
+            let estados: any[] = [];
+
+            function el(id: string) { return document.getElementById(id) as HTMLElement; }
+
+            function showToast(msg: string) {
+                const toast = el('toast');
+                const toastMsg = el('toast-msg');
+                if (toast && toastMsg) {
+                    toastMsg.textContent = msg;
+                    toast.classList.remove('hidden');
+                    toast.classList.add('flex');
+                    setTimeout(() => {
+                        toast.classList.add('hidden');
+                        toast.classList.remove('flex');
+                    }, 3000);
+                }
+            }
+
+            async function initData() {
+                try {
+                    const [tResp, pResp, eResp] = await Promise.all([
+                        fetch(`${API_URL}/api/tickets`, { headers }),
+                        fetch(`${API_URL}/api/prioridades`, { headers }),
+                        fetch(`${API_URL}/api/estados`, { headers })
+                    ]);
+
+                    if (tResp.ok) tickets = await tResp.json();
+                    if (pResp.ok) prioridades = await pResp.json();
+                    if (eResp.ok) estados = await eResp.json();
+                } catch (err) {
+                    console.error("Error fetching SLA data:", err);
+                }
+            }
+
+            function updateSLA() {
+                const listContainer = el('sla-list');
+                if (!listContainer) return;
+
+                const prioMap: Record<string, any> = {};
+                prioridades.forEach(p => prioMap[p.id] = p);
+
+                const estadosMap: Record<string, any> = {};
+                estados.forEach(e => estadosMap[e.id] = e);
+
+                let enRiesgo = 0;
+                let slaActivo = 0;
+                let cumplidoHoy = 0;
+
+                const slaItems: any[] = [];
+                const now = Date.now();
+                const todayStart = new Date().setHours(0, 0, 0, 0);
+
+                tickets.forEach(t => {
+                    const estado = estadosMap[t.estado_id] || { nombre_estado: 'Nuevo' };
+                    const prioridad = prioMap[t.prioridad_id] || { nivel: '' };
+                    const isClosed = estado.nombre_estado.toLowerCase() === 'cerrado' || estado.nombre_estado.toLowerCase() === 'resuelto';
+
+                    // SLA Met Today
+                    if (isClosed) {
+                        const closedTime = new Date(t.fecha_actualizacion).getTime();
+                        if (closedTime >= todayStart) {
+                            cumplidoHoy++;
+                        }
+                        return; // Exclude closed tickets from active list
+                    }
+
+                    if (!prioridad.nivel) return; // Exclude unclassified tickets
+
+                    // Calculate SLA Limit
+                    const createdTime = new Date(t.fecha_creacion).getTime();
+                    let limitHours = 24; // Default Media
+                    const prioNorm = prioridad.nivel.toLowerCase();
+
+                    if (prioNorm === 'crítica' || prioNorm === 'critica') limitHours = 4;
+                    else if (prioNorm === 'alta') limitHours = 8;
+                    else if (prioNorm === 'baja') limitHours = 72;
+
+                    const limitTime = createdTime + (limitHours * 60 * 60 * 1000);
+                    const remainingMs = limitTime - now;
+
+                    if (remainingMs > 0) {
+                        if (remainingMs < 60 * 60 * 1000) { // < 1 hour
+                            enRiesgo++;
+                        } else {
+                            slaActivo++;
+                        }
+                    } else {
+                        enRiesgo++; // Overdue tickets are also at risk / breach
+                    }
+
+                    slaItems.push({
+                        ticket: t,
+                        prioridad,
+                        remainingMs,
+                        createdTime
+                    });
+                });
+
+                // Update KPIs
+                if (el('kpi-at-risk')) el('kpi-at-risk').textContent = String(enRiesgo);
+                if (el('kpi-active')) el('kpi-active').textContent = String(slaActivo);
+                if (el('kpi-met')) el('kpi-met').textContent = String(cumplidoHoy);
+
+                // Sort items by urgency (lowest remaining time first)
+                slaItems.sort((a, b) => a.remainingMs - b.remainingMs);
+
+                let html = '';
+                if (slaItems.length === 0) {
+                    html = `
+                        <div class="p-8 text-center text-[#666] font-bold">
+                            No hay tickets activos con SLA asignado.
+                        </div>
+                    `;
+                } else {
+                    slaItems.forEach(item => {
+                        const t = item.ticket;
+                        const tIdShort = t.id.substring(0, 8).toUpperCase();
+                        const p = item.prioridad;
+                        const timeStr = formatRemainingTime(item.remainingMs);
+                        const isAtRisk = item.remainingMs < 60 * 60 * 1000;
+
+                        const prioLabel = p.nivel.toLowerCase() === 'crítica' || p.nivel.toLowerCase() === 'critica' ? 'P1 Crítica' : (p.nivel.toLowerCase() === 'alta' ? 'P2 Alta' : (p.nivel.toLowerCase() === 'media' ? 'P3 Media' : 'P4 Baja'));
+                        const badgeColorClass = isAtRisk ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600';
+                        const timeColorClass = isAtRisk ? 'text-red-500 animate-pulse' : 'text-orange-500';
+
+                        const formattedCreation = new Date(item.createdTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                        html += `
+                            <div class="p-6 hover:bg-[#222] transition-colors flex justify-between items-center gap-4 ${isAtRisk ? 'bg-red-500/5' : ''}">
+                                <div>
+                                    <div class="flex items-center gap-3 mb-1">
+                                        <span class="${badgeColorClass} px-2 py-0.5 rounded text-[10px] font-black uppercase">${prioLabel}</span>
+                                        <h3 class="text-white font-bold">${t.titulo}</h3>
+                                    </div>
+                                    <p class="text-xs text-[#888]">Ticket #<span class="font-mono">${tIdShort}</span> • Abierto a las ${formattedCreation}</p>
+                                </div>
+                                <div class="flex items-center gap-6">
+                                    <div class="text-right">
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-[#999] mb-1">Tiempo Restante</p>
+                                        <span class="${timeColorClass} font-black text-xl">${timeStr}</span>
+                                    </div>
+                                    <button onclick="showToast('Abriendo ticket #${tIdShort}...')" class="bg-[#2a2a2a] border border-[#444] text-white px-4 py-2 rounded hover:bg-brand-primary hover:border-brand-primary transition-all active:scale-95 text-xs font-bold shadow-md">
+                                        Abrir Ticket
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                listContainer.innerHTML = html;
+            }
+
+            function formatRemainingTime(ms: number) {
+                if (ms <= 0) return "VENCIDO";
+                const secTotal = Math.floor(ms / 1000);
+                const hrs = Math.floor(secTotal / 3600);
+                const mins = Math.floor((secTotal % 3600) / 60);
+                const secs = secTotal % 60;
+
+                if (hrs > 0) {
+                    return `${hrs}h ${mins}m ${secs}s`;
+                } else {
+                    return `${mins}m ${secs}s`;
+                }
+            }
+
+            // Expose showToast globally
+            (window as any).showToast = showToast;
+
+            await initData();
+            updateSLA();
+
+            // Run countdown loop
+            setInterval(updateSLA, 1000);
+
+        })();
+    </script>
+</Layout>

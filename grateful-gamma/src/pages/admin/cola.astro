@@ -1,0 +1,906 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminSidebar from "../../components/AdminSidebar.astro";
+---
+
+<Layout title="Dashboard Agente - Cola de Tickets">
+    <div class="flex flex-1 h-[calc(100vh-60px)] overflow-hidden bg-[#121212] font-sans">
+        <AdminSidebar activePage="cola" />
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden relative p-8">
+            <header class="mb-8 flex justify-between items-end">
+                <div>
+                    <h1 class="text-3xl font-black text-white mb-2">Cola de Tickets</h1>
+                    <p class="text-[#AAA] font-medium">Filtra, busca y gestiona la lista completa de incidentes.</p>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="search-input" placeholder="Buscar ticket o cliente..." class="bg-[#1A1A1A] border border-[#333] px-4 py-2 rounded text-sm text-white outline-none focus:border-brand-primary w-64" />
+                    <button id="search-btn" class="bg-[#222] border border-[#444] px-4 py-2 rounded text-[#AAA] hover:text-white transition-colors" title="Buscar">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="flex gap-4 mb-6 border-b border-[#333] pb-4">
+                <button id="filter-all" class="bg-brand-primary/10 border border-brand-primary/30 text-white px-4 py-1.5 rounded-full text-xs font-bold">Todos</button>
+                <button id="filter-assigned" class="bg-transparent border border-transparent text-[#888] hover:text-white px-4 py-1.5 rounded-full text-xs font-bold transition-colors">Mis Asignados</button>
+                <button id="filter-unassigned" class="bg-transparent border border-transparent text-[#888] hover:text-white px-4 py-1.5 rounded-full text-xs font-bold transition-colors">Sin Asignar</button>
+            </div>
+
+            <!-- Toast de confirmación -->
+            <div id="priority-toast" class="hidden fixed bottom-6 right-6 z-[100] bg-[#1A1A1A] border border-brand-primary/40 rounded-xl px-5 py-3.5 shadow-[0_0_30px_rgba(150,0,225,0.2)] items-center gap-3 text-sm font-bold text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span id="toast-msg">Prioridad asignada correctamente</span>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- MODAL: CLASIFICAR TICKET                          -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <div id="classify-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="bg-[#1A1A1A] border border-[#333] rounded-2xl w-full max-w-lg shadow-[0_0_60px_rgba(150,0,225,0.15)] flex flex-col">
+
+                    <!-- Modal Header -->
+                    <div class="p-6 border-b border-[#333] flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="text-white font-black text-lg" id="modal-title">Clasificar Ticket #1028</h2>
+                            <p class="text-[#666] text-xs font-bold uppercase tracking-wider">PROTOCOLO TEC-SOP-POP-008 — Paso 02</p>
+                        </div>
+                        <button id="modal-close" class="text-[#555] hover:text-white transition-colors p-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="p-6 space-y-5">
+
+                        <!-- Banner informativo -->
+                        <div class="bg-blue-500/5 border border-blue-500/20 rounded-lg px-4 py-3 flex items-start gap-3 text-xs text-[#AAA]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400 shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            Asigna la prioridad correcta para activar el contador de SLA. El cliente será notificado automáticamente con la prioridad asignada y el tiempo estimado de respuesta.
+                        </div>
+
+                        <!-- Asunto (solo lectura) -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Ticket</label>
+                            <div class="bg-[#121212] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-[#AAA] text-sm font-bold" id="modal-subject">
+                                Error al generar reporte mensual — Carlos Ruiz (Corp Z)
+                            </div>
+                        </div>
+
+                        <!-- Prioridad + Timestamp en grid -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">
+                                    Prioridad <span class="text-red-500">*</span>
+                                </label>
+                                <select id="modal-priority" class="w-full bg-[#121212] border border-[#444] text-white text-sm font-bold px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors cursor-pointer">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="p1" class="text-red-400">P1 — Crítica (SLA: 1h / 4h)</option>
+                                    <option value="p2" class="text-orange-400">P2 — Alta (SLA: 4h / 8h)</option>
+                                    <option value="p3" class="text-yellow-400">P3 — Media (SLA: 8h / 24h)</option>
+                                    <option value="p4" class="text-gray-400">P4 — Baja (SLA: 24h / 72h)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">Hora de Clasificación</label>
+                                <div class="bg-[#121212] border border-[#2a2a2a] rounded-lg px-3 py-2.5 text-[#888] text-sm font-bold" id="modal-timestamp">—</div>
+                            </div>
+                        </div>
+
+                        <!-- SLA Preview (dinámica) -->
+                        <div id="sla-preview" class="hidden bg-[#121212] border border-[#2a2a2a] rounded-lg px-4 py-3">
+                            <p class="text-[#666] text-xs font-black uppercase tracking-widest mb-2">SLA que se activará</p>
+                            <div class="flex gap-4 text-xs">
+                                <div><span class="text-[#666]">1ª Respuesta: </span><span class="font-black text-white" id="sla-resp">—</span></div>
+                                <div><span class="text-[#666]">Resolución: </span><span class="font-black text-white" id="sla-res">—</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Motivo -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">
+                                Motivo de la clasificación <span class="text-red-500">*</span>
+                            </label>
+                            <select id="modal-reason" class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors cursor-pointer">
+                                <option value="">Selecciona un motivo...</option>
+                                <option value="cliente-descripcion">El cliente describió el impacto correctamente</option>
+                                <option value="sistema-inoperante">Sistema completamente inoperante — sin alternativa</option>
+                                <option value="falla-funcional">Falla en funcionalidad principal del servicio</option>
+                                <option value="degradacion-parcial">Degradación parcial — funcionalidad secundaria afectada</option>
+                                <option value="consulta-general">Consulta, duda o solicitud general del cliente</option>
+                                <option value="evaluacion-agente">Evaluación del agente según contexto del caso</option>
+                                <option value="revision-adjuntos">Revisión de adjuntos y logs adjuntados por el cliente</option>
+                            </select>
+                        </div>
+
+                        <!-- Notas (opcional) -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">
+                                Notas internas <span class="text-[#555] normal-case font-normal">(opcional — no visibles por el cliente)</span>
+                            </label>
+                            <textarea
+                                id="modal-notes"
+                                rows="3"
+                                placeholder="Ej: El cliente reportó que ocurre solo en las mañanas. Revisar logs de la franja 8am-10am..."
+                                class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors resize-none placeholder-[#555]"
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3 rounded-b-2xl">
+                        <button id="modal-cancel" class="px-5 py-2.5 rounded-lg bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-sm transition-colors">
+                            Cancelar
+                        </button>
+                        <button id="modal-confirm" class="px-6 py-2.5 rounded-lg bg-brand-primary hover:bg-[#8300C4] text-white font-black text-sm shadow-[0_0_15px_rgba(150,0,225,0.4)] transition-all flex items-center gap-2 active:scale-95">
+                            ASIGNAR PRIORIDAD
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+            <!-- FIN MODAL -->
+
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- MODAL: VINCULAR A INCIDENCIA GENERAL             -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <div id="link-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="bg-[#1A1A1A] border border-[#333] rounded-2xl w-full max-w-md shadow-[0_0_60px_rgba(150,0,225,0.15)] flex flex-col">
+                    <div class="p-6 border-b border-[#333] flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m15 19 3-3"/><path d="m20 14 3-3"/><path d="M15 12 12 9l-2 3 3 2.5z"/><path d="m12 9 4-4a2.12 2.12 0 0 1 3 0 2.12 2.12 0 0 1 0 3l-4 4Z"/></svg>
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="text-white font-black text-lg">Vincular Ticket</h2>
+                            <p class="text-[#666] text-xs font-bold uppercase tracking-wider">ASOCIAR A INCIDENCIA MASIVA</p>
+                        </div>
+                        <button id="link-modal-close" class="text-[#555] hover:text-white transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <p class="text-[#AAA] text-sm font-medium">Selecciona la incidencia general a la que deseas vincular el ticket <span id="link-ticket-id" class="text-brand-primary font-black">#1028</span>:</p>
+                        <div class="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                            <button class="w-full text-left p-3 rounded-lg border border-[#333] bg-[#121212] hover:border-brand-primary/50 transition-all group" onclick="confirmLink('M-501', 'Caída Nodo Regional Norte')">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-brand-primary font-black text-xs">#M-501</span>
+                                    <span class="text-[10px] text-red-400 font-bold uppercase">En Investigación</span>
+                                </div>
+                                <div class="text-white text-sm font-bold group-hover:text-brand-primary transition-colors">Caída Nodo Regional Norte</div>
+                            </button>
+                            <button class="w-full text-left p-3 rounded-lg border border-[#333] bg-[#121212] hover:border-brand-primary/50 transition-all group" onclick="confirmLink('M-502', 'Intermitencia API Pagos PSE')">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-brand-primary font-black text-xs">#M-502</span>
+                                    <span class="text-[10px] text-yellow-500 font-bold uppercase">Mitigado</span>
+                                </div>
+                                <div class="text-white text-sm font-bold group-hover:text-brand-primary transition-colors">Intermitencia API Pagos PSE</div>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end rounded-b-2xl">
+                        <button id="link-modal-cancel" class="px-5 py-2.5 rounded-lg bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-sm transition-colors">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Cola Completa -->
+            <div class="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden flex-1 flex flex-col">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-[#161616] text-[#888] font-bold text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="p-4 border-b border-[#333]">ID</th>
+                                <th class="p-4 border-b border-[#333]">Asunto</th>
+                                <th class="p-4 border-b border-[#333]">Cliente</th>
+                                <th class="p-4 border-b border-[#333]">Estado</th>
+                                <th class="p-4 border-b border-[#333]">Prioridad</th>
+                                <th class="p-4 border-b border-[#333]">Responsable</th>
+                                <th class="p-4 border-b border-[#333] text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tickets-table-body" class="divide-y divide-[#333] text-white">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DE ESCALAMIENTO -->
+    <div id="escalate-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-5 border-b border-[#333] bg-[#161616] flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded bg-red-500/10 flex items-center justify-center text-red-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-black text-lg" id="escalate-modal-title">Escalar Ticket</h3>
+                        <p class="text-[10px] text-[#888] uppercase tracking-wider font-bold">Protocolo TEC-SOP-POP-009</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('escalate-modal').classList.add('hidden')" class="text-[#888] hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-5">
+                <div class="bg-blue-500/10 border border-blue-500/20 p-4 rounded-lg flex items-start gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400 mt-0.5 shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <p class="text-xs text-blue-200">
+                        Estás a punto de escalar un caso. Según la sección 10 del POP-009, la nota de escalamiento es obligatoria. Al ejecutar esta acción, el cliente será notificado automáticamente.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Nivel Destino <span class="text-red-500">*</span></label>
+                        <select class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary">
+                            <option value="n2">Nivel 2 - Técnico Especializado</option>
+                            <option value="n3">Nivel 3 - Gerencia Técnica</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Hora de Escalamiento</label>
+                        <input type="text" id="escalate-time" disabled class="w-full bg-[#121212]/50 border border-[#333] p-3 rounded text-[#888] text-sm cursor-not-allowed" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Motivo del Escalamiento <span class="text-red-500">*</span></label>
+                    <select class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary">
+                        <option>SLA al 80% sin resolución</option>
+                        <option>Caso supera conocimiento técnico de N1</option>
+                        <option>Cliente reporta persistencia del problema</option>
+                        <option>Ticket P1 con más de 2h sin resolución (Para N3)</option>
+                        <option>Decisión Ejecutiva o Contractual requerida (Para N3)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#999] mb-2">Acciones Previas (Lo que se intentó) <span class="text-red-500">*</span></label>
+                    <textarea rows="3" placeholder="Ej: Se revisó la configuración del webhook pero el error persiste..." class="w-full bg-[#121212] border border-[#444] p-3 rounded text-white text-sm outline-none focus:border-brand-primary resize-none placeholder-[#555]"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-brand-primary mb-2 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 8.4c.5.3.8.8.8 1.4v10.2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.8c0-.6.3-1.1.8-1.4l8-4.4a2 2 0 0 1 2.4 0l8 4.4Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/></svg>
+                        Previsualización Notificación al Cliente (Automático)
+                    </label>
+                    <div class="bg-[#121212] border border-[#333] p-4 rounded text-sm text-[#AAA] font-mono whitespace-pre-wrap">Hola Cliente, queremos informarte que tu caso ha sido escalado a nuestro equipo técnico especializado (Nivel 2) para garantizar la mejor solución posible. 
+
+Te contactaremos con una actualización en un máximo de 4 horas adicionales. Gracias por tu paciencia.</div>
+                </div>
+            </div>
+            <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3">
+                <button onclick="document.getElementById('escalate-modal').classList.add('hidden')" class="px-5 py-2.5 rounded bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-sm transition-colors">Cancelar</button>
+                <button onclick="executeEscalation()" class="px-6 py-2.5 rounded bg-brand-primary hover:bg-[#8300C4] text-white font-black text-sm shadow-[0_0_15px_rgba(150,0,225,0.4)] transition-all flex items-center gap-2">EJECUTAR ESCALAMIENTO <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE INFORMACIÓN DEL CLIENTE -->
+    <div id="client-info-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="p-5 border-b border-[#333] bg-[#161616] flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-primary/20 flex items-center justify-center text-brand-primary font-black text-lg">MG</div>
+                    <div>
+                        <h3 class="text-white font-black text-lg" id="client-name">María Gómez</h3>
+                        <p class="text-xs text-[#888] font-bold" id="client-company">Tech X Corp</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('client-info-modal').classList.add('hidden')" class="text-[#888] hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1">Email</p>
+                        <p class="text-white font-medium break-all" id="client-email">maria.gomez@techx.com</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1">Teléfono</p>
+                        <p class="text-white font-medium" id="client-phone">+57 300 123 4567</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1">Plan</p>
+                        <span class="bg-brand-primary/10 text-brand-primary border border-brand-primary/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider" id="client-plan">Premium (SLA 1h)</span>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1">Producto Activo</p>
+                        <p class="text-white font-medium" id="client-product">Conecta2 Studio</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1">Tickets Abiertos</p>
+                        <p class="text-white font-medium" id="client-tickets">3</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-wider text-[#666] mb-1">Notas de la cuenta</p>
+                    <div class="bg-[#121212] border border-[#333] p-3 rounded text-xs text-[#AAA] italic" id="client-notes">Cliente VIP. Requiere atención inmediata.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: RESOLVER TICKET Y ALIMENTAR KB -->
+    <div id="resolve-ticket-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-2xl w-full max-w-lg shadow-[0_0_60px_rgba(150,0,225,0.15)] flex flex-col">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-[#333] flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-white font-black text-lg" id="resolve-modal-title">Resolver Ticket</h2>
+                    <p class="text-[#666] text-xs font-bold uppercase tracking-wider">Cierre de Incidente y Lecciones Aprendidas</p>
+                </div>
+                <button id="resolve-modal-close" class="text-[#555] hover:text-white transition-colors p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-[#666] mb-1.5">
+                        Solución / Diagnóstico Técnico <span class="text-red-500">*</span>
+                    </label>
+                    <textarea
+                        id="resolve-solution"
+                        rows="4"
+                        placeholder="Escribe aquí los pasos detallados de la solución. Ej: Se restauraron los permisos en la base de datos y se reinició el pool de conexiones..."
+                        class="w-full bg-[#121212] border border-[#444] text-white text-sm px-3 py-2.5 rounded-lg outline-none focus:border-brand-primary transition-colors resize-none placeholder-[#555]"
+                    ></textarea>
+                </div>
+
+                <!-- Checkbox alimentar KB -->
+                <div class="flex items-start gap-3 bg-[#121212] border border-[#2a2a2a] p-4 rounded-lg">
+                    <input type="checkbox" id="resolve-feed-kb" class="mt-1 h-4 w-4 rounded border-gray-300 text-brand-primary focus:ring-brand-primary cursor-pointer" />
+                    <div>
+                        <label for="resolve-feed-kb" class="text-xs font-black uppercase tracking-wider text-white cursor-pointer select-none">
+                            Alimentar Base de Conocimientos (KB)
+                        </label>
+                        <p class="text-[10px] text-[#888] font-medium mt-0.5">
+                            Esta solución se vectorizará automáticamente y se asociará al producto del ticket. Estará disponible para el Copiloto AI y auto-respuestas.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-5 border-t border-[#333] bg-[#161616] flex justify-end gap-3 rounded-b-2xl">
+                <button id="resolve-modal-cancel" class="px-5 py-2.5 rounded-lg bg-transparent border border-[#444] text-white hover:bg-[#222] font-bold text-sm transition-colors">
+                    Cancelar
+                </button>
+                <button id="resolve-modal-confirm" class="px-6 py-2.5 rounded-lg bg-brand-primary hover:bg-[#8300C4] text-white font-black text-sm shadow-[0_0_15px_rgba(150,0,225,0.4)] transition-all flex items-center gap-2 active:scale-95">
+                    RESOLVER TICKET
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 10-10"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+    <script>
+    import { supabase, API_URL } from "../../lib/supabase";
+
+    declare global {
+        interface Window {
+            openClientInfo: (
+                name: string,
+                company: string,
+                email: string,
+                phone: string,
+                plan: string,
+                ticketsCount: string,
+                notes: string,
+                product: string
+            ) => void;
+            openEscalateModal: (ticketId: string) => void;
+            executeEscalation: () => Promise<void>;
+            closeTicket: (ticketId: string) => Promise<void>;
+        }
+    }
+
+    (async function () {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            window.location.href = "/login";
+            return;
+        }
+
+        const sessionUser = session.user;
+
+        const headers = {
+            "Authorization": `Bearer ${session.access_token}`,
+            "Content-Type": "application/json"
+        };
+
+        // Configuration
+        const PRIORITIES_UI: Record<string, any> = {
+            'crítica': { label: 'P1 — Crítica',  badgeClass: 'bg-red-500/10 border-red-500/30 text-red-400',    dot: 'bg-red-500 animate-pulse',  rowClass: 'bg-red-500/5'    },
+            'critica': { label: 'P1 — Crítica',  badgeClass: 'bg-red-500/10 border-red-500/30 text-red-400',    dot: 'bg-red-500 animate-pulse',  rowClass: 'bg-red-500/5'    },
+            'alta':    { label: 'P2 — Alta',     badgeClass: 'bg-orange-500/10 border-orange-500/30 text-orange-400', dot: 'bg-orange-500',         rowClass: 'bg-orange-500/5' },
+            'media':   { label: 'P3 — Media',    badgeClass: 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400',  dot: 'bg-yellow-500',         rowClass: ''                },
+            'baja':    { label: 'P4 — Baja',     badgeClass: 'bg-[#222] border-[#444] text-[#888]',                    dot: 'bg-[#555]',             rowClass: ''                },
+        };
+
+        let currentTicketId = '';
+        let tickets: any[] = [];
+        let prioridades: any[] = [];
+        let estados: any[] = [];
+        let aplicaciones: any[] = [];
+
+        let activeFilter: 'all' | 'assigned' | 'unassigned' = 'all';
+        let searchQuery = '';
+
+        function el(id: string) { return document.getElementById(id) as HTMLElement; }
+
+        function formatDate() {
+            return new Date().toLocaleString('es-CO', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showToast(msg: string) {
+            const toast = el('priority-toast');
+            const toastMsg = el('toast-msg');
+            if (toast && toastMsg) {
+                toastMsg.textContent = msg;
+                toast.classList.remove('hidden');
+                toast.classList.add('flex');
+                setTimeout(function () {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('flex');
+                }, 3500);
+            }
+        }
+
+        function closeModal() {
+            el('classify-modal').classList.add('hidden');
+            (el('modal-priority') as HTMLSelectElement).value = '';
+            (el('modal-reason') as HTMLSelectElement).value = '';
+            (el('modal-notes') as HTMLTextAreaElement).value = '';
+            el('sla-preview').classList.add('hidden');
+        }
+
+        async function initData() {
+            try {
+                const [tResp, pResp, eResp, aResp] = await Promise.all([
+                    fetch(`${API_URL}/api/tickets`, { headers }),
+                    fetch(`${API_URL}/api/prioridades`, { headers }),
+                    fetch(`${API_URL}/api/estados`, { headers }),
+                    fetch(`${API_URL}/api/aplicaciones`, { headers })
+                ]);
+
+                if (tResp.ok) tickets = await tResp.json();
+                if (pResp.ok) prioridades = await pResp.json();
+                if (eResp.ok) estados = await eResp.json();
+                if (aResp.ok) aplicaciones = await aResp.json();
+            } catch (err) {
+                console.error("Error fetching data for queue:", err);
+            }
+        }
+
+        function renderTickets() {
+            const tbody = el('tickets-table-body');
+            if (!tbody) return;
+
+            const appsMap: Record<string, any> = {};
+            aplicaciones.forEach(a => appsMap[a.id] = a);
+
+            const estadosMap: Record<string, any> = {};
+            estados.forEach(e => estadosMap[e.id] = e);
+
+            const prioMap: Record<string, any> = {};
+            prioridades.forEach(p => prioMap[p.id] = p);
+
+            // Filter tickets
+            let filtered = tickets;
+            if (activeFilter === 'assigned') {
+                filtered = tickets.filter(t => t.agente_id === sessionUser.id);
+            } else if (activeFilter === 'unassigned') {
+                filtered = tickets.filter(t => !t.agente_id);
+            }
+
+            if (searchQuery.trim()) {
+                const query = searchQuery.toLowerCase().trim();
+                filtered = filtered.filter(t => {
+                    const ticketId = t.id.substring(0, 8).toLowerCase();
+                    const title = t.titulo.toLowerCase();
+                    const clientName = (t.cliente?.nombre || '').toLowerCase();
+                    const clientCompany = (t.cliente?.empresa || '').toLowerCase();
+                    return ticketId.includes(query) || title.includes(query) || clientName.includes(query) || clientCompany.includes(query);
+                });
+            }
+
+            // Update filters label counts
+            const allBtn = el('filter-all');
+            const assignedBtn = el('filter-assigned');
+            const unassignedBtn = el('filter-unassigned');
+
+            if (allBtn) allBtn.textContent = `Todos (${tickets.length})`;
+            if (assignedBtn) assignedBtn.textContent = `Mis Asignados (${tickets.filter(t => t.agente_id === sessionUser.id).length})`;
+            if (unassignedBtn) unassignedBtn.textContent = `Sin Asignar (${tickets.filter(t => !t.agente_id).length})`;
+
+            let html = '';
+            filtered.forEach(t => {
+                const tIdShort = t.id.substring(0, 8).toUpperCase();
+                const app = appsMap[t.aplicacion_id] || { nombre: 'General', color: '#9600e1' };
+                const estado = estadosMap[t.estado_id] || { nombre_estado: 'Nuevo' };
+                const prioridad = prioMap[t.prioridad_id] || { nivel: '' };
+
+                const clientName = t.cliente?.nombre || 'Desconocido';
+                const clientDetails = t.cliente ? `${clientName} (${t.cliente.empresa || 'Empresa'})` : 'Desconocido';
+
+                // Status Badge
+                let statusClass = 'bg-blue-500/10 text-blue-400 border border-blue-500/20';
+                if (estado.nombre_estado.toLowerCase() === 'abierto') statusClass = 'bg-green-500/10 text-green-400 border border-green-500/20';
+                if (estado.nombre_estado.toLowerCase() === 'pendiente') statusClass = 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20';
+                if (estado.nombre_estado.toLowerCase() === 'escalado') statusClass = 'bg-purple-500/10 text-purple-400 border border-purple-500/20';
+                if (estado.nombre_estado.toLowerCase() === 'cerrado' || estado.nombre_estado.toLowerCase() === 'resuelto') statusClass = 'bg-[#222] text-[#666] border border-[#444]';
+
+                // Priority Badge
+                const prioNorm = (prioridad.nivel || '').toLowerCase();
+                const prioUI = PRIORITIES_UI[prioNorm] || { label: 'Sin clasificar', badgeClass: 'bg-[#222] border-[#444] text-[#666]', dot: 'bg-[#555]', rowClass: '' };
+
+                const isClosed = estado.nombre_estado.toLowerCase() === 'cerrado' || estado.nombre_estado.toLowerCase() === 'resuelto';
+
+                let actionBtns = '';
+                if (!isClosed) {
+                    actionBtns += `
+                        <button onclick="closeTicket('${t.id}')" class="bg-[#222] border border-[#444] text-green-500 hover:text-green-400 px-2 py-1.5 rounded transition-colors" title="Cerrar Ticket">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                    `;
+                }
+
+                if (t.cliente) {
+                    const escNotes = (t.cliente.notas || 'Sin notas adicionales').replace(/'/g, "\\'");
+                    actionBtns += `
+                        <button onclick="openClientInfo('${t.cliente.nombre}', '${t.cliente.empresa || ''}', '${t.cliente.email || ''}', '${t.cliente.telefono || ''}', 'SLA Estándar', '1', '${escNotes}', '${app.nombre}')" class="bg-[#222] border border-[#444] text-blue-400 px-2 py-1.5 rounded hover:bg-[#333] hover:text-blue-300 transition-colors" title="Ver Info Cliente">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </button>
+                    `;
+                }
+
+                if (!isClosed) {
+                    const tSubjectEscaped = t.titulo.replace(/'/g, "\\'") + ' — ' + clientName;
+                    const btnLabel = prioridad.nivel ? 'Reclasificar' : 'Prioridad';
+                    const btnClass = prioridad.nivel 
+                        ? 'classify-btn bg-[#222] border border-[#444] text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-[#333] transition-colors flex items-center gap-1.5' 
+                        : 'classify-btn bg-brand-primary text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-[#8300C4] transition-colors flex items-center gap-1.5';
+
+                    actionBtns += `
+                        <button class="${btnClass}" data-id="${t.id}" data-subject="${tSubjectEscaped}" data-current="${prioNorm}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            ${btnLabel}
+                        </button>
+                    `;
+
+                    if (estado.nombre_estado.toLowerCase() !== 'escalado') {
+                        actionBtns += `
+                            <button onclick="openEscalateModal('${t.id}')" class="bg-[#2a2a2a] border border-[#444] text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-brand-primary hover:border-brand-primary transition-all active:scale-95 shadow-md flex items-center gap-1.5">
+                                Escalar
+                            </button>
+                        `;
+                    }
+                }
+
+                html += `
+                    <tr class="hover:bg-[#222] transition-colors ${prioUI.rowClass}" id="row-${t.id}">
+                        <td class="p-4 font-bold text-[#AAA]">#${tIdShort}</td>
+                        <td class="p-4">
+                            <div class="font-bold text-white">${t.titulo}</div>
+                            <div class="text-[10px] text-[#666] uppercase font-black mt-1">
+                                <span class="bg-brand-primary/10 border border-brand-primary/20 px-1.5 py-0.5 rounded text-brand-primary" style="color: ${app.color}; border-color: ${app.color}33; background-color: ${app.color}11;">${app.nombre}</span>
+                            </div>
+                        </td>
+                        <td class="p-4 text-[#AAA]">${clientDetails}</td>
+                        <td class="p-4">
+                            <span class="${statusClass} px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider">${estado.nombre_estado}</span>
+                        </td>
+                        <td class="p-4">
+                            <span id="badge-${t.id}" class="inline-flex items-center gap-1.5 border px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${prioUI.badgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${prioUI.dot}"></span>
+                                ${prioUI.label}
+                            </span>
+                        </td>
+                        <td class="p-4 text-xs text-[#AAA]">${t.agente?.nombre || '<span class="italic text-[#666]">Nadie</span>'}</td>
+                        <td class="p-4 text-right">
+                            <div class="flex justify-end gap-2">
+                                ${actionBtns}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        async function reloadAll() {
+            await initData();
+            renderTickets();
+        }
+
+        // ── Modal Actions ──
+        document.addEventListener('click', function (e) {
+            const target = e.target as HTMLElement;
+            const btn = target.closest('.classify-btn') as HTMLElement;
+            if (!btn) return;
+
+            currentTicketId = btn.dataset.id!;
+            const subject = btn.dataset.subject!;
+            const current = btn.dataset.current || '';
+
+            el('modal-title').textContent = 'Clasificar Ticket #' + currentTicketId.substring(0,8).toUpperCase();
+            el('modal-subject').textContent = subject;
+            el('modal-timestamp').textContent = formatDate();
+            
+            // Map current normalized prio to selection value (p1, p2, p3, p4)
+            let selectVal = '';
+            if (current === 'crítica' || current === 'critica') selectVal = 'p1';
+            else if (current === 'alta') selectVal = 'p2';
+            else if (current === 'media') selectVal = 'p3';
+            else if (current === 'baja') selectVal = 'p4';
+
+            (el('modal-priority') as HTMLSelectElement).value = selectVal;
+            (el('modal-reason') as HTMLSelectElement).value = '';
+            (el('modal-notes') as HTMLTextAreaElement).value = '';
+
+            // Update preview
+            updateSlaPreview(selectVal);
+
+            el('classify-modal').classList.remove('hidden');
+        });
+
+        function updateSlaPreview(val: string) {
+            const slaRespTime: Record<string, string> = { p1: '1 hora hábil', p2: '4 horas hábiles', p3: '8 horas hábiles', p4: '24 horas hábiles' };
+            const slaResTime: Record<string, string> = { p1: '4 horas hábiles', p2: '8 horas hábiles', p3: '24 horas hábiles', p4: '72 horas hábiles' };
+
+            if (val && slaRespTime[val]) {
+                el('sla-resp').textContent = slaRespTime[val];
+                el('sla-res').textContent = slaResTime[val];
+                el('sla-preview').classList.remove('hidden');
+            } else {
+                el('sla-preview').classList.add('hidden');
+            }
+        }
+
+        el('modal-priority').addEventListener('change', function (this: HTMLSelectElement) {
+            updateSlaPreview(this.value);
+        });
+
+        el('modal-close').addEventListener('click', closeModal);
+        el('modal-cancel').addEventListener('click', closeModal);
+        el('classify-modal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ── Confirm Priority Classification ──
+        el('modal-confirm').addEventListener('click', async function () {
+            const selectVal = (el('modal-priority') as HTMLSelectElement).value;
+            const reason = (el('modal-reason') as HTMLSelectElement).value;
+            const notes = (el('modal-notes') as HTMLTextAreaElement).value;
+
+            if (!selectVal) {
+                el('modal-priority').focus();
+                el('modal-priority').style.borderColor = '#f87171';
+                setTimeout(function () { el('modal-priority').style.borderColor = ''; }, 2000);
+                return;
+            }
+            if (!reason) {
+                el('modal-reason').focus();
+                el('modal-reason').style.borderColor = '#f87171';
+                setTimeout(function () { el('modal-reason').style.borderColor = ''; }, 2000);
+                return;
+            }
+
+            // Map p1, p2, p3, p4 to database level name
+            const valMap: Record<string, string> = { p1: 'Crítica', p2: 'Alta', p3: 'Media', p4: 'Baja' };
+            const targetPrioName = valMap[selectVal];
+
+            const dbPrio = prioridades.find(p => p.nivel.toLowerCase() === targetPrioName.toLowerCase());
+            if (!dbPrio) {
+                alert("Prioridad no soportada por la base de datos");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/tickets/${currentTicketId}`, {
+                    method: "PATCH",
+                    headers,
+                    body: JSON.stringify({
+                        prioridad_id: dbPrio.id,
+                        descripcion_edicion: `Clasificación: ${reason}. Notas: ${notes}`
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Ticket clasificado correctamente → ' + dbPrio.nivel);
+                    closeModal();
+                    await reloadAll();
+                } else {
+                    alert("Error clasificando ticket");
+                }
+            } catch (err) {
+                console.error("Error classifying ticket:", err);
+            }
+        });
+
+        // ── Client Info Modal ──
+        window.openClientInfo = function(
+            name: string,
+            company: string,
+            email: string,
+            phone: string,
+            plan: string,
+            ticketsCount: string,
+            notes: string,
+            product: string
+        ) {
+            el('client-name').textContent = name;
+            el('client-company').textContent = company;
+            el('client-email').textContent = email;
+            el('client-phone').textContent = phone;
+            el('client-plan').textContent = plan;
+            el('client-product').textContent = product || 'General';
+            el('client-tickets').textContent = ticketsCount;
+            el('client-notes').textContent = notes;
+            
+            const parts = name.split(' ');
+            const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : name.substring(0, 2);
+            document.querySelector('#client-info-modal .rounded-full')!.textContent = initials.toUpperCase();
+
+            el('client-info-modal').classList.remove('hidden');
+        };
+
+        // ── Escalate Ticket Modal ──
+        window.openEscalateModal = function(ticketId: string) {
+            currentTicketId = ticketId;
+            el('escalate-modal-title').textContent = 'Escalar Ticket #' + ticketId.substring(0,8).toUpperCase();
+            (el('escalate-time') as HTMLInputElement).value = formatDate();
+            el('escalate-modal').classList.remove('hidden');
+        };
+
+        window.executeEscalation = async function() {
+            // Find status 'Escalado' in database estados list
+            const escaladoDbState = estados.find(e => e.nombre_estado.toLowerCase() === 'escalado');
+            if (!escaladoDbState) {
+                alert("Estado 'Escalado' no se encuentra en el sistema");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/tickets/${currentTicketId}`, {
+                    method: "PATCH",
+                    headers,
+                    body: JSON.stringify({
+                        estado_id: escaladoDbState.id,
+                        descripcion_edicion: "Ticket escalado a soporte de nivel superior"
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Ticket escalado exitosamente.');
+                    el('escalate-modal').classList.add('hidden');
+                    await reloadAll();
+                } else {
+                    alert("Error al escalar ticket");
+                }
+            } catch (err) {
+                console.error("Error escalating ticket:", err);
+            }
+        };
+
+        // ── Close Ticket (Opens Resolve Modal) ──
+        window.closeTicket = async function(ticketId: string) {
+            currentTicketId = ticketId;
+            (el('resolve-solution') as HTMLTextAreaElement).value = '';
+            (el('resolve-feed-kb') as HTMLInputElement).checked = false;
+            el('resolve-modal-title').textContent = 'Resolver Ticket #' + ticketId.substring(0,8).toUpperCase();
+            el('resolve-ticket-modal').classList.remove('hidden');
+        };
+
+        const closeResolveModal = () => el('resolve-ticket-modal').classList.add('hidden');
+        el('resolve-modal-close').addEventListener('click', closeResolveModal);
+        el('resolve-modal-cancel').addEventListener('click', closeResolveModal);
+        el('resolve-ticket-modal').addEventListener('click', function(e) { if (e.target === this) closeResolveModal(); });
+
+        el('resolve-modal-confirm').addEventListener('click', async () => {
+            const solution = (el('resolve-solution') as HTMLTextAreaElement).value;
+            const feedKb = (el('resolve-feed-kb') as HTMLInputElement).checked;
+
+            if (!solution || solution.trim().length < 15) {
+                alert('Por favor, ingresa una solución de al menos 15 caracteres para resolver el ticket.');
+                return;
+            }
+
+            const cerradoDbState = estados.find(e => e.nombre_estado.toLowerCase() === 'cerrado' || e.nombre_estado.toLowerCase() === 'resuelto');
+            if (!cerradoDbState) {
+                alert("Estado de resolución no se encuentra en el sistema");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/tickets/${currentTicketId}`, {
+                    method: "PATCH",
+                    headers,
+                    body: JSON.stringify({
+                        estado_id: cerradoDbState.id,
+                        descripcion_edicion: `Resuelto: ${solution}`,
+                        alimentar_kb: feedKb,
+                        solucion_texto: solution
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Ticket resuelto exitosamente.');
+                    closeResolveModal();
+                    await reloadAll();
+                } else {
+                    const errData = await response.json();
+                    alert("Error al resolver ticket: " + (errData.error || ""));
+                }
+            } catch (err) {
+                console.error("Error closing ticket:", err);
+            }
+        });
+
+        // ── Search & Filter Controls ──
+        const searchInput = el('search-input') as HTMLInputElement;
+        if (searchInput) {
+            searchInput.addEventListener('input', function(this: HTMLInputElement) {
+                searchQuery = this.value;
+                renderTickets();
+            });
+        }
+
+        const filterAll = el('filter-all');
+        const filterAssigned = el('filter-assigned');
+        const filterUnassigned = el('filter-unassigned');
+
+        function updateFilterStyles(active: string) {
+            const btns = [filterAll, filterAssigned, filterUnassigned];
+            btns.forEach(btn => {
+                if (btn) {
+                    if (btn.id === `filter-${active}`) {
+                        btn.className = 'bg-brand-primary/10 border border-brand-primary/30 text-white px-4 py-1.5 rounded-full text-xs font-bold';
+                    } else {
+                        btn.className = 'bg-transparent border border-transparent text-[#888] hover:text-white px-4 py-1.5 rounded-full text-xs font-bold transition-colors';
+                    }
+                }
+            });
+        }
+
+        if (filterAll) {
+            filterAll.addEventListener('click', () => {
+                activeFilter = 'all';
+                updateFilterStyles('all');
+                renderTickets();
+            });
+        }
+        if (filterAssigned) {
+            filterAssigned.addEventListener('click', () => {
+                activeFilter = 'assigned';
+                updateFilterStyles('assigned');
+                renderTickets();
+            });
+        }
+        if (filterUnassigned) {
+            filterUnassigned.addEventListener('click', () => {
+                activeFilter = 'unassigned';
+                updateFilterStyles('unassigned');
+                renderTickets();
+            });
+        }
+
+        // Initialize Page
+        await reloadAll();
+
+    })();
+    </script>

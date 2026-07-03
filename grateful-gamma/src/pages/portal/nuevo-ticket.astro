@@ -1,0 +1,439 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Nuevo Ticket">
+    <div class="p-8 w-full max-w-4xl mx-auto flex-1 flex flex-col">
+        <a
+            href="/portal/tickets"
+            class="text-brand-primary font-bold hover:text-white transition-colors mb-6 inline-flex items-center gap-2"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg
+            >
+            Volver a Mis Tickets
+        </a>
+
+        <header class="mb-8">
+            <h1
+                class="text-[24px] font-black text-white tracking-tight flex items-center gap-3"
+            >
+                Crear Nuevo Ticket
+                <span
+                    class="bg-[#222] border border-[#333] text-brand-primary px-2 py-0.5 rounded text-[10px] font-bold"
+                    >Asistencia Técnica</span
+                >
+            </h1>
+            <p class="text-[#888] mt-1">
+                Por favor describe tu problema con el mayor detalle posible para
+                asignarlo al nivel correcto.
+            </p>
+        </header>
+
+        <div class="bg-[#1A1A1A] border border-[#333] rounded-lg shadow-sm p-8">            <div id="error-message" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded text-sm text-center mb-4"></div>
+
+            <form id="new-ticket-form" class="space-y-6">
+                <!-- Asunto -->
+                <div class="space-y-2">
+                    <label
+                        class="block font-bold uppercase tracking-wider text-[#999]"
+                        >Asunto del Ticket <span class="text-red-500"
+                            >*</span
+                        ></label
+                    >
+                    <input
+                        id="ticket-subject"
+                        type="text"
+                        class="w-full bg-[#222] border border-[#333] p-3 rounded outline-none focus:border-brand-primary focus:bg-[#2A2A2A] transition-all text-white placeholder-[#555]"
+                        placeholder="Ej: Error al generar reporte mensual"
+                        required
+                    />
+                </div>
+
+                <!-- Grid: Producto y Categoría -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label
+                            class="block font-bold uppercase tracking-wider text-[#999]"
+                            >Producto / App <span class="text-red-500"
+                                >*</span
+                            ></label
+                        >
+                        <select
+                            id="ticket-product"
+                            class="w-full bg-[#222] border border-[#333] p-3 rounded outline-none focus:border-brand-primary focus:bg-[#2A2A2A] transition-all text-white"
+                            required
+                        >
+                            <option value="">Selecciona el producto...</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label
+                            class="block font-bold uppercase tracking-wider text-[#999]"
+                            >Categoría del Problema <span class="text-red-500"
+                                >*</span
+                            ></label
+                        >
+                        <select
+                            id="ticket-category"
+                            class="w-full bg-[#222] border border-[#333] p-3 rounded outline-none focus:border-brand-primary focus:bg-[#2A2A2A] transition-all text-white"
+                            required
+                        >
+                            <option value="">Cargando categorías...</option>
+                        </select>
+                        <div id="category-info" class="hidden mt-3 p-4 bg-brand-primary/10 border border-brand-primary/30 rounded-lg text-sm">
+                            <h4 id="cat-title" class="text-brand-primary font-bold mb-1"></h4>
+                            <p id="cat-desc" class="text-[#AAA] leading-relaxed mb-2"></p>
+                            <p id="cat-ej" class="text-white font-bold text-[11px] uppercase tracking-wider"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Descripción Detallada -->
+                <div class="space-y-2 pt-2">
+                    <label
+                        class="block font-bold uppercase tracking-wider text-[#999]"
+                        >Descripción del Problema <span class="text-red-500"
+                            >*</span
+                        ></label
+                    >
+                    <textarea
+                        id="ticket-description"
+                        class="w-full bg-[#222] border border-[#333] p-4 rounded outline-none focus:border-brand-primary focus:bg-[#2A2A2A] transition-all text-white placeholder-[#555] min-h-[150px] resize-y"
+                        placeholder="Describe qué intentabas hacer, qué pasó, y los pasos para reproducir el error..."
+                        required></textarea>
+                </div>
+
+                <!-- Subir Archivos -->
+                <div class="space-y-2 pt-2">
+                    <label
+                        class="block font-bold uppercase tracking-wider text-[#999]"
+                        >Archivos Adjuntos (Logs, Capturas)</label
+                    >
+                    <div
+                        class="border-2 border-dashed border-[#444] rounded-lg p-8 text-center hover:border-brand-primary hover:bg-[#222] transition-colors cursor-pointer bg-[#161616]"
+                    >
+                        <div
+                            class="w-12 h-12 rounded-full bg-[#2A2A2A] text-brand-primary flex items-center justify-center mx-auto mb-3"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path
+                                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                                ></path><polyline points="17 8 12 3 7 8"
+                                ></polyline><line x1="12" x2="12" y1="3" y2="15"
+                                ></line></svg
+                            >
+                        </div>
+                        <p class="font-bold text-white mb-1">
+                            Haz clic para subir o arrastra tus archivos aquí
+                        </p>
+                        <p class="text-[#777]">
+                            Soporta PNG, JPG, PDF, TXT (Max 5MB)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Footer Acciones -->
+                <div class="pt-6 border-t border-[#333] flex justify-end gap-3">
+                    <a
+                        href="/portal/tickets"
+                        class="bg-[#222] border border-[#444] text-white px-6 py-3 rounded hover:bg-[#333] transition-colors font-bold"
+                    >
+                        Cancelar
+                    </a>
+                    <button
+                        id="submit-btn"
+                        type="submit"
+                        class="bg-brand-primary text-white px-8 py-3 rounded font-bold hover:bg-[#8300C4] hover:shadow-[0_0_15px_rgb(150,0,225,0.4)] transition-all active:scale-95 flex items-center gap-2"
+                    >
+                        CREAR TICKET
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            ><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"
+                            ></path></svg
+                        >
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    import { supabase, API_URL } from "../../lib/supabase";
+
+    const newTicketForm = document.getElementById("new-ticket-form") as HTMLFormElement;
+    const subjectInput = document.getElementById("ticket-subject") as HTMLInputElement;
+    const descriptionInput = document.getElementById("ticket-description") as HTMLTextAreaElement;
+    const categorySelect = document.getElementById("ticket-category") as HTMLSelectElement;
+    const productSelect = document.getElementById("ticket-product") as HTMLSelectElement;
+    const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement;
+    const errorMessage = document.getElementById("error-message") as HTMLDivElement;
+
+    // Load active products from Express Backend API
+    async function loadProducts(session: any) {
+        if (!productSelect) return;
+        try {
+            const response = await fetch(`${API_URL}/api/aplicaciones?estado=activo`, {
+                headers: {
+                    "Authorization": `Bearer ${session.access_token}`
+                }
+            });
+            if (!response.ok) {
+                throw new Error("No se pudieron cargar los productos desde el servidor.");
+            }
+            const apps = await response.json();
+            productSelect.innerHTML = '<option value="">Selecciona el producto...</option>';
+            apps.forEach((app: any) => {
+                const opt = document.createElement("option");
+                opt.value = app.id;
+                opt.textContent = app.nombre;
+                productSelect.appendChild(opt);
+            });
+        } catch(e) {
+            console.error("Error loading products:", e);
+            productSelect.innerHTML = '<option value="">Error al cargar productos</option>';
+        }
+    }
+
+    const categoriesInfo: Record<string, { title: string; desc: string; ej: string }> = {
+        infra: {
+            title: "Infraestructura y Servidores",
+            desc: "Incidentes a nivel de hardware, red o plataforma base.",
+            ej: "Ej: Caídas de servidor, Error 500, Lentitud extrema, DNS."
+        },
+        software: {
+            title: "Falla de Software / Bugs",
+            desc: "Comportamientos inesperados en la aplicación o plataforma.",
+            ej: "Ej: Botones que no responden, Cálculos erróneos, Errores UI."
+        },
+        api: {
+            title: "Integración API / Terceros",
+            desc: "Fallas conectando con sistemas externos o APIs ajenas.",
+            ej: "Ej: Error en Webhooks, Fallo pasarela de pago, Sincronización ERP."
+        },
+        security: {
+            title: "Seguridad & Cuentas",
+            desc: "Gestión de accesos, sospechas de brechas o permisos.",
+            ej: "Ej: Reseteo de clave manual, Bloqueo de IP, Auditoría de Logs."
+        },
+        billing: {
+            title: "Facturación y Planes",
+            desc: "Problemas relacionados con pagos o ajustes de suscripción.",
+            ej: "Ej: Cambios de plan, Errores de cobro, Facturas."
+        },
+        other: {
+            title: "Consultas Generales / Otro",
+            desc: "Cualquier otra solicitud que no encaje en las anteriores.",
+            ej: "Ej: Sugerencias, Dudas de uso, Mejoras."
+        }
+    };
+
+    const infoContainer = document.getElementById("category-info") as HTMLDivElement;
+    const catTitle = document.getElementById("cat-title") as HTMLHeadingElement;
+    const catDesc = document.getElementById("cat-desc") as HTMLParagraphElement;
+    const catEj = document.getElementById("cat-ej") as HTMLParagraphElement;
+
+    // Cache categories fetched from DB to map descriptions
+    let fetchedCategories: any[] = [];
+
+    async function initializeForm() {
+        // 1. Verify Authentication
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            window.location.href = "/login";
+            return;
+        }
+
+        // 2. Load Products
+        loadProducts(session);
+
+        // 3. Load Categories from Express Backend API
+        try {
+            const response = await fetch(`${API_URL}/api/categorias`, {
+                headers: {
+                    "Authorization": `Bearer ${session.access_token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("No se pudieron cargar las categorías desde el servidor.");
+            }
+
+            const categories = await response.json();
+            fetchedCategories = categories || [];
+
+            if (categorySelect) {
+                categorySelect.innerHTML = '<option value="">Selecciona una categoría...</option>';
+                fetchedCategories.forEach(cat => {
+                    const opt = document.createElement("option");
+                    opt.value = cat.id; // UUID from Supabase
+                    opt.textContent = cat.nombre_categoria;
+                    categorySelect.appendChild(opt);
+                });
+            }
+        } catch (err) {
+            console.error("Error loading categories from backend:", err);
+            if (categorySelect) {
+                categorySelect.innerHTML = '<option value="">Error al cargar categorías</option>';
+            }
+        }
+    }
+
+    // Category Change Listener to render info box
+    if (categorySelect && infoContainer) {
+        categorySelect.addEventListener("change", function() {
+            const selectedId = this.value;
+            const category = fetchedCategories.find(c => c.id === selectedId);
+            if (!category) {
+                infoContainer.classList.add("hidden");
+                return;
+            }
+
+            // Map selected category name to hardcoded display descriptions
+            const name = category.nombre_categoria.toLowerCase();
+            let key = "other";
+            if (name.includes("infra") || name.includes("servidor")) key = "infra";
+            else if (name.includes("software") || name.includes("bug") || name.includes("falla")) key = "software";
+            else if (name.includes("api") || name.includes("integración") || name.includes("webhook")) key = "api";
+            else if (name.includes("seguridad") || name.includes("cuenta")) key = "security";
+            else if (name.includes("factura") || name.includes("plan") || name.includes("pago")) key = "billing";
+
+            if (categoriesInfo[key]) {
+                catTitle.textContent = category.nombre_categoria;
+                catDesc.textContent = categoriesInfo[key].desc;
+                catEj.textContent = categoriesInfo[key].ej;
+                infoContainer.classList.remove("hidden");
+            } else {
+                infoContainer.classList.add("hidden");
+            }
+        });
+    }
+
+    // Form Submission
+    if (newTicketForm) {
+        newTicketForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errorMessage.classList.add("hidden");
+            errorMessage.textContent = "";
+
+            const subject = subjectInput.value;
+            const description = descriptionInput.value;
+            const categoryId = categorySelect.value;
+            const productId = productSelect.value;
+
+            if (!productId) {
+                errorMessage.textContent = "Por favor selecciona un producto.";
+                errorMessage.classList.remove("hidden");
+                return;
+            }
+
+            if (!categoryId) {
+                errorMessage.textContent = "Por favor selecciona una categoría.";
+                errorMessage.classList.remove("hidden");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <span>CREANDO TICKET...</span>
+                <svg class="animate-spin h-5 w-5 text-white ml-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            `;
+
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) {
+                    window.location.href = "/login";
+                    return;
+                }
+
+                // Get default priority (usually 'Baja' / Low) from backend
+                const priorityRes = await fetch(`${API_URL}/api/prioridades`, {
+                    headers: { "Authorization": `Bearer ${session.access_token}` }
+                });
+                if (!priorityRes.ok) throw new Error("No se pudieron cargar las prioridades.");
+                const priorities = await priorityRes.json();
+                const defaultPriorityId = priorities?.find((p: any) => p.nivel.toLowerCase().includes("baja"))?.id || priorities?.[0]?.id;
+
+                // Get default status (usually 'Abierto' / Open) from backend
+                const statusRes = await fetch(`${API_URL}/api/estados`, {
+                    headers: { "Authorization": `Bearer ${session.access_token}` }
+                });
+                if (!statusRes.ok) throw new Error("No se pudieron cargar los estados.");
+                const statuses = await statusRes.json();
+                const defaultStatusId = statuses?.find((s: any) => s.nombre_estado.toLowerCase().includes("abierto"))?.id || statuses?.[0]?.id;
+
+                if (!defaultPriorityId || !defaultStatusId) {
+                    throw new Error("No se encontraron prioridades o estados base en la base de datos.");
+                }
+
+                // Create ticket via Express Backend API
+                const ticketRes = await fetch(`${API_URL}/api/tickets`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${session.access_token}`
+                    },
+                    body: JSON.stringify({
+                        titulo: subject,
+                        descripcion: description,
+                        categoria_id: categoryId,
+                        prioridad_id: defaultPriorityId,
+                        estado_id: defaultStatusId,
+                        aplicacion_id: productId
+                    })
+                });
+
+                if (!ticketRes.ok) {
+                    const errorData = await ticketRes.json();
+                    throw new Error(errorData.error || "No se pudo crear el ticket en el servidor.");
+                }
+
+                // Successfully created, redirect to list
+                window.location.href = "/portal/tickets";
+
+            } catch (err: any) {
+                console.error("Error creating ticket:", err);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `
+                    CREAR TICKET
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>
+                `;
+                errorMessage.textContent = err.message || "Error al registrar el ticket. Verifica tu conexión.";
+                errorMessage.classList.remove("hidden");
+            }
+        });
+    }
+
+    // Run Initialization
+    initializeForm();
+</script>
